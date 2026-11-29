@@ -75,9 +75,7 @@ describe('ApiKeysList', () => {
     await screen.getByRole('button', { name: 'View details for Production' }).click();
     await expect.element(screen.getByRole('dialog')).toBeVisible();
     await expect.element(screen.getByText('Environment variable')).toBeVisible();
-    await expect
-      .element(screen.getByText(API_KEY_PLACEHOLDER, { exact: true }))
-      .toBeVisible();
+    await expect.element(screen.getByText(API_KEY_PLACEHOLDER, { exact: true })).toBeVisible();
   });
 
   it('opens delete confirmation from trash without opening the detail dialog', async () => {
