@@ -20,20 +20,20 @@ describe('security routes', () => {
     await app.close();
   });
 
-  it('GET /api/v1/security returns 401 without an API key', async () => {
+  it('GET /v1/security returns 401 without an API key', async () => {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/v1/security',
+      url: '/v1/security',
     });
 
     expect(response.statusCode).toBe(401);
     expect(response.json()).toEqual({ error: { message: 'Missing API key' } });
   });
 
-  it('GET /api/v1/security returns an empty paginated list', async () => {
+  it('GET /v1/security returns an empty paginated list', async () => {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/v1/security',
+      url: '/v1/security',
       headers: apiKeyHeaders(testApiKey),
     });
 
@@ -44,7 +44,7 @@ describe('security routes', () => {
     });
   });
 
-  it('GET /api/v1/security filters by ticker', async () => {
+  it('GET /v1/security filters by ticker', async () => {
     await pglite.db.insert(securities).values([
       { ticker: 'AAPL', exchange: 'NASDAQ', name: 'Apple Inc.' },
       { ticker: 'MSFT', exchange: 'NASDAQ', name: 'Microsoft Corporation' },
@@ -52,7 +52,7 @@ describe('security routes', () => {
 
     const response = await app.inject({
       method: 'GET',
-      url: '/api/v1/security?ticker=AAPL',
+      url: '/v1/security?ticker=AAPL',
       headers: apiKeyHeaders(testApiKey),
     });
 
@@ -66,10 +66,10 @@ describe('security routes', () => {
     expect(body.data[0]?.ticker).toBe('AAPL');
   });
 
-  it('GET /api/v1/security rejects invalid page', async () => {
+  it('GET /v1/security rejects invalid page', async () => {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/v1/security?page=0',
+      url: '/v1/security?page=0',
       headers: apiKeyHeaders(testApiKey),
     });
 
@@ -79,7 +79,7 @@ describe('security routes', () => {
     });
   });
 
-  it('GET /api/v1/security/:id returns one security', async () => {
+  it('GET /v1/security/:id returns one security', async () => {
     const [row] = await pglite.db
       .insert(securities)
       .values({ ticker: 'AAPL', exchange: 'NASDAQ', name: 'Apple Inc.' })
@@ -87,7 +87,7 @@ describe('security routes', () => {
 
     const response = await app.inject({
       method: 'GET',
-      url: `/api/v1/security/${row?.id}`,
+      url: `/v1/security/${row?.id}`,
       headers: apiKeyHeaders(testApiKey),
     });
 
@@ -104,10 +104,10 @@ describe('security routes', () => {
     });
   });
 
-  it('GET /api/v1/security/:id returns 404 when missing', async () => {
+  it('GET /v1/security/:id returns 404 when missing', async () => {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/v1/security/999',
+      url: '/v1/security/999',
       headers: apiKeyHeaders(testApiKey),
     });
 
@@ -115,10 +115,10 @@ describe('security routes', () => {
     expect(response.json()).toEqual({ error: { message: 'Security not found' } });
   });
 
-  it('GET /api/v1/security/:id does not match non-numeric ids', async () => {
+  it('GET /v1/security/:id does not match non-numeric ids', async () => {
     const response = await app.inject({
       method: 'GET',
-      url: '/api/v1/security/not-an-id',
+      url: '/v1/security/not-an-id',
       headers: apiKeyHeaders(testApiKey),
     });
 

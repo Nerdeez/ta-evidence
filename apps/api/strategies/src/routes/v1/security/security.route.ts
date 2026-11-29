@@ -3,7 +3,7 @@ import { parseListSecuritiesQuery } from './security.query.js';
 import { getSecurityById, listSecurities } from './security.service.js';
 
 export async function registerSecurityRoutes(fastify: FastifyInstance): Promise<void> {
-  fastify.get('/api/v1/security', async (request, reply) => {
+  fastify.get('/v1/security', async (request, reply) => {
     let query: ReturnType<typeof parseListSecuritiesQuery>;
     try {
       query = parseListSecuritiesQuery(request.query as Record<string, unknown>);
@@ -15,7 +15,7 @@ export async function registerSecurityRoutes(fastify: FastifyInstance): Promise<
     return await listSecurities(query);
   });
 
-  fastify.get<{ Params: { id: string } }>('/api/v1/security/:id(^\\d+)', async (request, reply) => {
+  fastify.get<{ Params: { id: string } }>('/v1/security/:id(^\\d+)', async (request, reply) => {
     const id = Number.parseInt(request.params.id, 10);
     const security = await getSecurityById(id);
     if (!security) {
