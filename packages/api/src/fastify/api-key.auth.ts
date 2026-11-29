@@ -2,7 +2,7 @@ import { verifyApiKeyFromHeaders } from '@ta/auth/api-key';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
 export type RegisterApiKeyAuthOptions = {
-  /** URL prefix that requires a valid `x-api-key` (default `/api/v1/`). */
+  /** URL prefix that requires a valid `x-api-key` (default `/v1/`). */
   pathPrefix?: string;
 };
 
@@ -26,7 +26,7 @@ export async function registerApiKeyAuth(
   fastify: FastifyInstance,
   options?: RegisterApiKeyAuthOptions,
 ): Promise<void> {
-  const pathPrefix = options?.pathPrefix ?? '/api/v1/';
+  const pathPrefix = options?.pathPrefix ?? '/v1/';
 
   fastify.addHook('onRequest', async (request, reply) => {
     if (!request.url.startsWith(pathPrefix)) {
