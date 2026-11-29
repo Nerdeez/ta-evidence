@@ -60,7 +60,7 @@ function StatusBadge({ expired }: { expired: boolean }) {
   return <Badge variant="secondary">Active</Badge>;
 }
 
-function ApiKeyListSection({
+function ApiKeysListSection({
   title,
   description,
   keys,
@@ -202,7 +202,7 @@ export function ApiKeysList({
 
   return (
     <>
-      <DeleteApiKeyDialog
+      <ApiKeysDeleteDialog
         pendingDelete={pendingDelete}
         isPending={isPending}
         onOpenChange={(open) => {
@@ -213,12 +213,12 @@ export function ApiKeysList({
         onConfirm={handleConfirmDelete}
       />
       <div className="space-y-10">
-        <ApiKeyListSection
+        <ApiKeysListSection
           title="Active keys"
           keys={activeKeys}
           onDeleteRequest={setPendingDelete}
         />
-        <ApiKeyListSection
+        <ApiKeysListSection
           title="Expired keys"
           description="Expired keys are kept for your records. They no longer authenticate API requests."
           keys={expiredKeys}
@@ -230,7 +230,7 @@ export function ApiKeysList({
   );
 }
 
-function DeleteApiKeyDialog({
+function ApiKeysDeleteDialog({
   pendingDelete,
   isPending,
   onOpenChange,
