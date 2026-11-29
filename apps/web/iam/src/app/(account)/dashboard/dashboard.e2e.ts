@@ -7,6 +7,8 @@ import { createTestUser, createUserApiKey, expireUserApiKeyForE2e } from '@ta/au
 import { apikey, db, user } from '@ta/db';
 import { eq } from 'drizzle-orm';
 
+import { API_KEY_PLACEHOLDER } from './api-keys/utils';
+
 async function signIn(page: Page, email: string, password: string) {
   await page.goto('/login');
   await page.locator('#login-email').fill(email);
@@ -66,6 +68,24 @@ test.describe('dashboard', () => {
 
       await expect(page.getByRole('heading', { name: 'API keys', level: 1 })).toBeVisible();
       await expect(page.getByText('You have not created any API keys yet')).toBeVisible();
+    });
+
+    test('opens the API key detail dialog from a table row', async ({ page }) => {
+      const { email, password, id: userId } = await testUser;
+
+      await createUserApiKey(userId, { name: 'Detail view key' });
+
+      await signIn(page, email, password);
+      await page.goto('/dashboard');
+      await page.getByRole('button', { name: 'View details for Detail view key' }).click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(
+        dialog.getByRole('heading', { name: 'Detail view key', level: 2 }),
+      ).toBeVisible();
+      await expect(dialog.getByText(API_KEY_PLACEHOLDER, { exact: true })).toBeVisible();
+      await expect(dialog.getByText('/v1/security')).toBeVisible();
+      await expect(dialog.locator('code').filter({ hasText: '*****' }).first()).toBeVisible();
     });
 
     test('lists active and expired keys in separate sections', async ({ page }) => {

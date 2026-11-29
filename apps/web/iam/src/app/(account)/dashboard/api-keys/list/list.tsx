@@ -17,6 +17,7 @@ import { toast } from '@ta/ui/toast';
 import { Loader2, Trash2 } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore, useTransition } from 'react';
 
+import { ApiKeysDetailDialog } from '../detail/dialog';
 import { type DashboardApiKey, formatApiKeyDate, formatExpiry, formatLastUsed } from '../utils';
 import { type DeleteApiKeyResult, deleteApiKeyAction } from './delete.action';
 
@@ -66,12 +67,14 @@ function ApiKeysListSection({
   keys,
   expired = false,
   onDeleteRequest,
+  onRowSelect,
 }: {
   title: string;
   description?: string;
   keys: DashboardApiKey[];
   expired?: boolean;
   onDeleteRequest: (key: DashboardApiKey) => void;
+  onRowSelect: (key: DashboardApiKey) => void;
 }) {
   if (keys.length === 0) {
     return null;
@@ -105,7 +108,22 @@ function ApiKeysListSection({
           {keys.map((apiKey) => (
             <TableRow
               key={apiKey.id}
-              className={expired ? 'text-muted-foreground opacity-80' : undefined}
+              role="button"
+              tabIndex={0}
+              aria-label={`View details for ${apiKey.name}`}
+              className={[
+                'cursor-pointer transition-colors hover:bg-muted/50',
+                expired ? 'text-muted-foreground opacity-80' : undefined,
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => onRowSelect(apiKey)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onRowSelect(apiKey);
+                }
+              }}
             >
               <TableCell className="font-medium text-foreground">{apiKey.name}</TableCell>
               <TableCell>
@@ -132,7 +150,10 @@ function ApiKeysListSection({
                   size="icon-sm"
                   className="text-muted-foreground hover:text-destructive"
                   aria-label={`Delete ${apiKey.name}`}
-                  onClick={() => onDeleteRequest(apiKey)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onDeleteRequest(apiKey);
+                  }}
                 >
                   <Trash2 aria-hidden className="size-4" />
                 </Button>
@@ -152,6 +173,10 @@ export function ApiKeysList({
   const [activeKeys, setActiveKeys] = useState(initialActiveKeys);
   const [expiredKeys, setExpiredKeys] = useState(initialExpiredKeys);
   const [pendingDelete, setPendingDelete] = useState<DashboardApiKey | null>(null);
+  const [detailSelection, setDetailSelection] = useState<{
+    key: DashboardApiKey;
+    expired: boolean;
+  } | null>(null);
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -202,6 +227,16 @@ export function ApiKeysList({
 
   return (
     <>
+      <ApiKeysDetailDialog
+        apiKey={detailSelection?.key ?? null}
+        expired={detailSelection?.expired ?? false}
+        open={detailSelection !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDetailSelection(null);
+          }
+        }}
+      />
       <ApiKeysDeleteDialog
         pendingDelete={pendingDelete}
         isPending={isPending}
@@ -217,6 +252,7 @@ export function ApiKeysList({
           title="Active keys"
           keys={activeKeys}
           onDeleteRequest={setPendingDelete}
+          onRowSelect={(key) => setDetailSelection({ key, expired: false })}
         />
         <ApiKeysListSection
           title="Expired keys"
@@ -224,6 +260,7 @@ export function ApiKeysList({
           keys={expiredKeys}
           expired
           onDeleteRequest={setPendingDelete}
+          onRowSelect={(key) => setDetailSelection({ key, expired: true })}
         />
       </div>
     </>
