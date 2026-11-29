@@ -1,9 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  API_KEY_PLACEHOLDER,
+  API_ORIGIN_ENV,
   asApiKeyDate,
+  formatApiKeyCurlExample,
   formatApiKeyDate,
+  formatApiKeyEnvLine,
   formatLastUsed,
+  getApiQuickStartBaseUrl,
   getMaxActiveApiKeys,
   isExpired,
   partitionDashboardApiKeys,
@@ -85,6 +90,41 @@ describe('formatLastUsed', () => {
   it('falls back to an absolute date after 30 days', () => {
     const date = new Date(2025, 3, 1, 12, 0);
     expect(formatLastUsed(date, now)).toBe(formatApiKeyDate(date));
+  });
+});
+
+describe('getApiQuickStartBaseUrl', () => {
+  // Browser Vitest pins process.env.NODE_ENV to "test" at compile time (@ta/test/vitest/ui).
+  // Default https://api.ta-evidence.com applies when NODE_ENV === "production" in Next builds.
+  afterEach(() => {
+    delete process.env[API_ORIGIN_ENV];
+    vi.unstubAllEnvs();
+  });
+
+  it('defaults to the local strategies API origin when unset', () => {
+    expect(getApiQuickStartBaseUrl()).toBe('http://localhost:3002');
+  });
+
+  it('trims trailing slashes from the configured origin', () => {
+    process.env[API_ORIGIN_ENV] = 'https://api.ta-evidence.com/';
+    expect(getApiQuickStartBaseUrl()).toBe('https://api.ta-evidence.com');
+  });
+});
+
+describe('formatApiKeyEnvLine', () => {
+  it('uses the documented env var name', () => {
+    expect(formatApiKeyEnvLine(API_KEY_PLACEHOLDER)).toBe('TA_EVIDENCE_API_KEY=YOUR_API_KEY');
+  });
+});
+
+describe('formatApiKeyCurlExample', () => {
+  it('builds a v1 security request with the x-api-key header', () => {
+    const curl = formatApiKeyCurlExample({
+      baseUrl: 'https://api.ta-evidence.com',
+      key: API_KEY_PLACEHOLDER,
+    });
+    expect(curl).toContain('https://api.ta-evidence.com/v1/security?limit=1');
+    expect(curl).toContain('x-api-key: YOUR_API_KEY');
   });
 });
 

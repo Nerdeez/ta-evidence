@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
 
 import type { DashboardApiKey } from '../utils';
+import { API_KEY_PLACEHOLDER } from '../utils';
 import { ApiKeysList, DELETE_API_KEY_SUCCESS_TITLE } from './list';
 
 const DELETE_API_KEY_ERROR_MESSAGE = 'Unable to delete this API key. Please try again.';
@@ -66,6 +67,23 @@ describe('ApiKeysList', () => {
     await expect.element(screen.getByText('Active', { exact: true })).toBeVisible();
     await expect.element(screen.getByText('Expired', { exact: true })).toBeVisible();
     await expect.element(screen.getByText('Never', { exact: true })).toBeVisible();
+  });
+
+  it('opens the detail dialog when the row is activated', async () => {
+    const screen = await renderList([sampleActiveKey]);
+
+    await screen.getByRole('button', { name: 'View details for Production' }).click();
+    await expect.element(screen.getByRole('dialog')).toBeVisible();
+    await expect.element(screen.getByText('Environment variable')).toBeVisible();
+    await expect.element(screen.getByText(API_KEY_PLACEHOLDER, { exact: true })).toBeVisible();
+  });
+
+  it('opens delete confirmation from trash without opening the detail dialog', async () => {
+    const screen = await renderList([sampleActiveKey]);
+
+    await screen.getByRole('button', { name: 'Delete Production' }).click();
+    await expect.element(screen.getByRole('alertdialog')).toBeVisible();
+    await expect.poll(() => screen.getByRole('dialog').query()).toBeNull();
   });
 
   it('opens the delete confirmation dialog and cancels without removing the row', async () => {

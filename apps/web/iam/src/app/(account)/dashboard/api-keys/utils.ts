@@ -81,6 +81,51 @@ export function isExpired(expiresAt: Date | string | null): boolean {
   return expiry !== null && expiry.getTime() < Date.now();
 }
 
+/** Env var name documented in dashboard quick-start snippets (not an IAM setting). */
+export const API_KEY_ENV_VAR = 'TA_EVIDENCE_API_KEY';
+
+/** Stand-in for the secret in detail view snippets when the full key is not shown. */
+export const API_KEY_PLACEHOLDER = 'YOUR_API_KEY';
+
+/** Matches the Better Auth API Key plugin default request header. */
+export const API_KEY_HEADER = 'x-api-key';
+
+export const API_QUICK_START_SAMPLE_PATH = '/v1/security?limit=1';
+
+const LOCAL_API_ORIGIN = 'http://localhost:3002';
+const PRODUCTION_API_ORIGIN = 'https://api.ta-evidence.com';
+/** `process.env` key for the public API origin in dashboard quick-start snippets. */
+export const API_ORIGIN_ENV = 'NEXT_PUBLIC_API_STRATEGIES_URL';
+
+function defaultApiQuickStartBaseUrl(): string {
+  return process.env.NODE_ENV === 'production' ? PRODUCTION_API_ORIGIN : LOCAL_API_ORIGIN;
+}
+
+/** Public API origin for curl examples (`NEXT_PUBLIC_API_STRATEGIES_URL` overrides NODE_ENV default). */
+export function getApiQuickStartBaseUrl(): string {
+  // Key must be a string literal (not `API_ORIGIN_ENV`) so Next.js inlines it into client bundles.
+  const raw = process.env['NEXT_PUBLIC_API_STRATEGIES_URL']?.trim();
+  if (!raw) {
+    return defaultApiQuickStartBaseUrl();
+  }
+  return raw.replace(/\/$/, '');
+}
+
+export function formatApiKeyEnvLine(key: string): string {
+  return `${API_KEY_ENV_VAR}=${key}`;
+}
+
+export function formatApiKeyCurlExample(options: {
+  baseUrl?: string;
+  key: string;
+  path?: string;
+}): string {
+  const baseUrl = (options.baseUrl ?? getApiQuickStartBaseUrl()).replace(/\/$/, '');
+  const path = options.path ?? API_QUICK_START_SAMPLE_PATH;
+  const url = `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
+  return `curl -sS "${url}" \\\n  -H "${API_KEY_HEADER}: ${options.key}"`;
+}
+
 export function partitionDashboardApiKeys(keys: DashboardApiKey[]): {
   active: DashboardApiKey[];
   expired: DashboardApiKey[];

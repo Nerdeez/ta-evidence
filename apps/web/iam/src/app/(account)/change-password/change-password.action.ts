@@ -34,7 +34,9 @@ export async function changePasswordAction(
       body: {
         currentPassword,
         newPassword: password,
-        revokeOtherSessions: true,
+        // Keep the current session when the client navigates after a JSON server-action
+        // response (`revokeOtherSessions: true` rotates the cookie and is unreliable here).
+        revokeOtherSessions: false,
       },
       headers: await headers(),
     });
