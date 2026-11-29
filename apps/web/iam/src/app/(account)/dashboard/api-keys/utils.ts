@@ -103,7 +103,8 @@ function defaultApiQuickStartBaseUrl(): string {
 
 /** Public API origin for curl examples (`NEXT_PUBLIC_API_STRATEGIES_URL` overrides NODE_ENV default). */
 export function getApiQuickStartBaseUrl(): string {
-  const raw = process.env[API_ORIGIN_ENV]?.trim();
+  // Key must be a string literal (not `API_ORIGIN_ENV`) so Next.js inlines it into client bundles.
+  const raw = process.env['NEXT_PUBLIC_API_STRATEGIES_URL']?.trim();
   if (!raw) {
     return defaultApiQuickStartBaseUrl();
   }

@@ -108,9 +108,6 @@ function ApiKeysListSection({
           {keys.map((apiKey) => (
             <TableRow
               key={apiKey.id}
-              role="button"
-              tabIndex={0}
-              aria-label={`View details for ${apiKey.name}`}
               className={[
                 'cursor-pointer transition-colors hover:bg-muted/50',
                 expired ? 'text-muted-foreground opacity-80' : undefined,
@@ -118,14 +115,20 @@ function ApiKeysListSection({
                 .filter(Boolean)
                 .join(' ')}
               onClick={() => onRowSelect(apiKey)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  onRowSelect(apiKey);
-                }
-              }}
             >
-              <TableCell className="font-medium text-foreground">{apiKey.name}</TableCell>
+              <TableCell className="font-medium text-foreground">
+                <button
+                  type="button"
+                  className="cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={`View details for ${apiKey.name}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onRowSelect(apiKey);
+                  }}
+                >
+                  {apiKey.name}
+                </button>
+              </TableCell>
               <TableCell>
                 <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
                   {apiKey.maskedKey}
