@@ -76,6 +76,14 @@
     "./checkbox": {
       "types": "./dist/checkbox/checkbox.d.ts",
       "import": "./dist/checkbox/checkbox.js"
+    },
+    "./select": {
+      "types": "./dist/select/select.d.ts",
+      "import": "./dist/select/select.js"
+    },
+    "./tooltip": {
+      "types": "./dist/tooltip/tooltip.d.ts",
+      "import": "./dist/tooltip/tooltip.js"
     }
   },
   "files": [
