@@ -9,6 +9,11 @@ export {
   expireUserApiKeyForE2e,
 } from './testing/api-key.js';
 export {
+  beforeEachSignIn,
+  type E2eSignInCredentials,
+  signInTestUser,
+} from './testing/signin.js';
+export {
   cleanupE2eSignup,
   createTestUser,
   type E2eSignupCredentials,
