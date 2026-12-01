@@ -1,7 +1,9 @@
 import { ApiKeysList, listDashboardApiKeys } from './api-keys/list';
+import { getMaxActiveApiKeys } from './api-keys/utils';
 
 export default async function DashboardPage() {
   const { active, expired } = await listDashboardApiKeys();
+  const maxActiveKeys = getMaxActiveApiKeys();
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-16">
@@ -12,7 +14,7 @@ export default async function DashboardPage() {
           <code className="rounded bg-muted px-1 font-mono text-sm">x-api-key</code> header.
         </p>
       </header>
-      <ApiKeysList activeKeys={active} expiredKeys={expired} />
+      <ApiKeysList activeKeys={active} expiredKeys={expired} maxActiveKeys={maxActiveKeys} />
     </main>
   );
 }

@@ -35,6 +35,10 @@ export function getMaxActiveApiKeys(): number {
   return parsed;
 }
 
+export function activeApiKeyLimitMessage(maxActiveKeys: number): string {
+  return `You have reached the limit of ${maxActiveKeys} active API keys. Delete a key to create another.`;
+}
+
 export function formatApiKeyDate(date: Date): string {
   return dateTimeFormatter.format(date);
 }

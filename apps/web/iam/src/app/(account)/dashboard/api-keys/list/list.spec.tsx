@@ -32,7 +32,7 @@ function renderList(activeKeys: DashboardApiKey[], expiredKeys: DashboardApiKey[
   return render(
     <>
       <Toaster />
-      <ApiKeysList activeKeys={activeKeys} expiredKeys={expiredKeys} />
+      <ApiKeysList activeKeys={activeKeys} expiredKeys={expiredKeys} maxActiveKeys={5} />
     </>,
   );
 }
@@ -46,10 +46,14 @@ describe('ApiKeysList', () => {
     resetDeleteApiKeyActionMock();
   });
 
-  it('shows the empty state when there are no keys', async () => {
+  it('shows the active empty state and create form when there are no keys', async () => {
     const screen = await renderList([], []);
 
-    await expect.element(screen.getByText('You have not created any API keys yet')).toBeVisible();
+    await expect
+      .element(screen.getByRole('heading', { name: 'Active keys', level: 2 }))
+      .toBeVisible();
+    await expect.element(screen.getByText('You have not created any API keys yet.')).toBeVisible();
+    await expect.element(screen.getByRole('button', { name: 'Create key' })).toBeVisible();
   });
 
   it('renders active and expired sections with row data', async () => {
