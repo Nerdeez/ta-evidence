@@ -4,8 +4,14 @@ import { Button } from '@ta/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@ta/ui/field';
 import { Input } from '@ta/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ta/ui/select';
+import { toast } from '@ta/ui/toast';
 import { useForm } from '@tanstack/react-form';
-import { Plus } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useTransition } from 'react';
+
+import { activeApiKeyLimitMessage } from '../utils';
+import { createApiKeyAction } from './create.action';
 import {
   API_KEY_EXPIRATION_OPTIONS,
   type CreateApiKeyValues,
@@ -18,12 +24,10 @@ export type ApiKeysCreateFormProps = {
   activeKeyCount: number;
 };
 
-export function activeApiKeyLimitMessage(maxActiveKeys: number): string {
-  return `You have reached the limit of ${maxActiveKeys} active API keys. Delete a key to create another.`;
-}
-
 export function ApiKeysCreateForm({ maxActiveKeys, activeKeyCount }: ApiKeysCreateFormProps) {
   const atActiveKeyLimit = activeKeyCount >= maxActiveKeys;
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
   const defaultValues: CreateApiKeyValues = {
     name: '',
@@ -37,8 +41,21 @@ export function ApiKeysCreateForm({ maxActiveKeys, activeKeyCount }: ApiKeysCrea
       onChange: createApiKeySchema,
       onSubmit: createApiKeySchema,
     },
-    onSubmit: () => {
-      // Wired in a follow-up commit with create.action and success dialog.
+    onSubmit: ({ value }) => {
+      startTransition(async () => {
+        let result: Awaited<ReturnType<typeof createApiKeyAction>>;
+        try {
+          result = await createApiKeyAction(value);
+        } catch {
+          result = { ok: false, error: 'Something went wrong.' };
+        }
+        if (!result.ok) {
+          toast.add({ type: 'error', title: result.error });
+          return;
+        }
+        form.reset();
+        router.refresh();
+      });
     },
   });
 
@@ -54,7 +71,7 @@ export function ApiKeysCreateForm({ maxActiveKeys, activeKeyCount }: ApiKeysCrea
           form.handleSubmit();
         }}
       >
-        <fieldset disabled={atActiveKeyLimit} className="min-w-0 border-0 p-0 m-0">
+        <fieldset disabled={atActiveKeyLimit || isPending} className="min-w-0 border-0 p-0 m-0">
           <FieldGroup className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
             <form.Field
               name="name"
@@ -120,10 +137,19 @@ export function ApiKeysCreateForm({ maxActiveKeys, activeKeyCount }: ApiKeysCrea
                   type="submit"
                   form="create-api-key-form"
                   className="w-full shrink-0 sm:w-auto"
-                  disabled={!canSubmit || atActiveKeyLimit}
+                  disabled={!canSubmit || atActiveKeyLimit || isPending}
                 >
-                  <Plus className="size-4" aria-hidden />
-                  Create key
+                  {isPending ? (
+                    <>
+                      <Loader2 aria-hidden className="size-4 animate-spin" />
+                      Creating…
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="size-4" aria-hidden />
+                      Create key
+                    </>
+                  )}
                 </Button>
               )}
             </form.Subscribe>
