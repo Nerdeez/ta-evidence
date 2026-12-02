@@ -61,9 +61,10 @@ export async function requireAdminSession(
   const session = await requireSession(options);
   const forbiddenPath = options.forbiddenPath ?? DEFAULT_ADMIN_FORBIDDEN_PATH;
 
+  // Omit `headers`: when present, Better Auth ignores `userId` and re-resolves the session.
   const permission = await auth.api.userHasPermission({
-    headers: await headers(),
     body: {
+      userId: session.user.id,
       permissions: {
         user: [...adminUsersListPermission.user],
       },
