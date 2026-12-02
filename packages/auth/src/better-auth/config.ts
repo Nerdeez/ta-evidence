@@ -3,6 +3,9 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { db } from '@ta/db';
 import { loadRepoDotenvFromModule } from '@ta/workspace';
 import type { User } from 'better-auth';
+import { admin } from 'better-auth/plugins';
+
+import { ac, authRoles } from './permissions.js';
 
 const nonRuntimeAuthSecret = 'build-time-placeholder-not-used-at-runtime-32';
 
@@ -77,6 +80,12 @@ export function createAuthOptions() {
     plugins: [
       // User-owned keys; default header `x-api-key`.
       apiKey(),
+      admin({
+        ac,
+        roles: authRoles,
+        defaultRole: 'user',
+        adminRoles: ['admin'],
+      }),
     ],
   };
 }

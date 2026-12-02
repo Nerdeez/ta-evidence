@@ -9,8 +9,11 @@ export {
 } from './better-auth/api-key.js';
 export { getAuthBaseUrl } from './better-auth/config.js';
 export { type AuthSession, type AuthUser, auth } from './better-auth/next.auth.js';
+export { ac, adminUsersListPermission, authRoles } from './better-auth/permissions.js';
 export {
   getServerSession,
+  type RequireAdminSessionOptions,
   type RequireSessionOptions,
+  requireAdminSession,
   requireSession,
 } from './better-auth/session.js';

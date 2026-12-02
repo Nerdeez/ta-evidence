@@ -18,7 +18,7 @@ The **IAM web app** (`@ta/web-iam`) is the auth **server**: it mounts Better Aut
 | ------------------ | ---------------------------------------------------------------------------------------- |
 | `@ta/auth`         | Better Auth instance (`auth`, session types)                                             |
 | `@ta/auth/api-key` | `PublicApiKey`, `formatMaskedApiKeyDisplay`, verification (`verifyApiKeyFromHeaders`, …) |
-| `@ta/auth/next`    | Next.js `auth`, session helpers, re-exports `PublicApiKey` / `formatMaskedApiKeyDisplay`     |
+| `@ta/auth/next`    | Next.js `auth`, session helpers (`requireSession`, `requireAdminSession`), permissions exports |
 | `@ta/auth/testing` | Test helpers: `createTestApiKey`, `createTestUser`, `beforeEachSignIn`, `signInTestUser`, `apiKeyHeaders` (not for production) |
 
 ## Stack
@@ -66,6 +66,23 @@ Better Auth owns the shape of the `user`, `session`, `account`, and `verificatio
    For a local reset instead of incremental migrate, use `pnpm db:reset` (see `@ta/db`).
 
 Regenerate `packages/db/src/schema/auth.ts` whenever you change Better Auth config (plugins, extra user fields, etc.).
+
+## Admin plugin and roles
+
+The Better Auth **admin** plugin is enabled in `createAuthOptions()`. Access control lives in `src/better-auth/permissions.ts`:
+
+- **`user`** — default at signup (`defaultRole: "user"`).
+- **`admin`** — IAM user management (list users, set roles, impersonate, etc.).
+- **`dataPortal`** — `q10` permissions for the future data portal app (declared but not enforced in IAM yet).
+
+Promote the first admin after migrate:
+
+```bash
+pnpm dlx auth@1.7.7 create-admin --config packages/auth/src/better-auth/api.auth.ts \
+  --email you@example.com --name "Admin" --role admin
+```
+
+In tests, set `user.role` to `admin` in the database (see IAM e2e for `/admin/users`).
 
 ## Development
 
