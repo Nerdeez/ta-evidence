@@ -15,7 +15,9 @@ import {
 const CREATE_API_KEY_FALLBACK_ERROR = 'Unable to create this API key. Please try again.';
 
 /** Errors are returned rather than thrown: Next.js redacts thrown server action messages in production. */
-export type CreateApiKeyResult = { ok: true; id: string; name: string } | { ok: false; error: string };
+export type CreateApiKeyResult =
+  | { ok: true; id: string; name: string; secret: string }
+  | { ok: false; error: string };
 
 /** Creates an API key for the signed-in user. */
 export async function createApiKeyAction(values: CreateApiKeyValues): Promise<CreateApiKeyResult> {
@@ -43,12 +45,13 @@ export async function createApiKeyAction(values: CreateApiKeyValues): Promise<Cr
       },
     });
 
-    if (!created.id) {
+    const secret = created.key?.trim();
+    if (!created.id || !secret) {
       return { ok: false, error: CREATE_API_KEY_FALLBACK_ERROR };
     }
 
     revalidatePath('/dashboard');
-    return { ok: true, id: created.id, name: parsed.data.name };
+    return { ok: true, id: created.id, name: parsed.data.name, secret };
   } catch (error) {
     console.error('Create API key failed:', error);
     return { ok: false, error: CREATE_API_KEY_FALLBACK_ERROR };

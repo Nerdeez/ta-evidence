@@ -19,7 +19,7 @@ export function ApiKeysInstructions({
   const curlExample = formatApiKeyCurlExample({ key: apiKeyForSnippets });
 
   return (
-    <div className="space-y-4 text-sm">
+    <div className="min-w-0 max-w-full space-y-4 text-sm">
       <p className="text-muted-foreground">
         Send each request with the{' '}
         <code className="rounded bg-muted px-1 font-mono text-xs">{API_KEY_HEADER}</code> header.
@@ -40,13 +40,13 @@ export function ApiKeysInstructions({
       ) : null}
       <div className="space-y-2">
         <p className="font-medium text-foreground">Environment variable</p>
-        <pre className="overflow-x-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs">
+        <pre className="max-w-full min-w-0 overflow-x-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs">
           {envLine}
         </pre>
       </div>
       <div className="space-y-2">
         <p className="font-medium text-foreground">Example request</p>
-        <pre className="overflow-x-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs whitespace-pre-wrap">
+        <pre className="max-w-full min-w-0 overflow-x-auto rounded-lg border bg-muted/50 p-3 font-mono text-xs whitespace-pre-wrap">
           {curlExample}
         </pre>
       </div>

@@ -8,7 +8,7 @@ import { toast } from '@ta/ui/toast';
 import { useForm } from '@tanstack/react-form';
 import { Loader2, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
 import { activeApiKeyLimitMessage } from '../utils';
 import { createApiKeyAction } from './create.action';
@@ -18,6 +18,7 @@ import {
   createApiKeySchema,
   isApiKeyExpirationPreset,
 } from './create.schema';
+import { ApiKeysCreateSuccessDialog } from './success.dialog';
 
 export type ApiKeysCreateFormProps = {
   maxActiveKeys: number;
@@ -28,6 +29,7 @@ export function ApiKeysCreateForm({ maxActiveKeys, activeKeyCount }: ApiKeysCrea
   const atActiveKeyLimit = activeKeyCount >= maxActiveKeys;
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [createSuccess, setCreateSuccess] = useState<{ name: string; secret: string } | null>(null);
 
   const defaultValues: CreateApiKeyValues = {
     name: '',
@@ -54,6 +56,7 @@ export function ApiKeysCreateForm({ maxActiveKeys, activeKeyCount }: ApiKeysCrea
           return;
         }
         form.reset();
+        setCreateSuccess({ name: result.name, secret: result.secret });
         router.refresh();
       });
     },
@@ -61,6 +64,16 @@ export function ApiKeysCreateForm({ maxActiveKeys, activeKeyCount }: ApiKeysCrea
 
   return (
     <section aria-labelledby="create-api-key-heading" className="space-y-3">
+      <ApiKeysCreateSuccessDialog
+        name={createSuccess?.name ?? ''}
+        secret={createSuccess?.secret ?? ''}
+        open={createSuccess !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCreateSuccess(null);
+          }
+        }}
+      />
       <h2 id="create-api-key-heading" className="sr-only">
         Create API key
       </h2>

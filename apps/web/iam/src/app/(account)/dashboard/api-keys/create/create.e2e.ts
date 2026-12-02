@@ -7,7 +7,14 @@ import { beforeEachSignIn } from '@ta/auth/testing';
 import { apikey, db } from '@ta/db';
 import { eq } from 'drizzle-orm';
 
-import { activeApiKeyLimitMessage, getMaxActiveApiKeys } from '../utils';
+import { activeApiKeyLimitMessage, formatApiKeyEnvLine, getMaxActiveApiKeys } from '../utils';
+
+async function dismissCreateSuccessDialog(page: Page) {
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(dialog).not.toBeVisible();
+}
 
 async function createKeyViaForm(
   page: Page,
@@ -17,6 +24,7 @@ async function createKeyViaForm(
   const expectedCount = options?.expectedNameRowCount ?? 1;
   await page.locator('#api-key-create-name').fill(name);
   await page.getByRole('button', { name: 'Create key' }).click();
+  await dismissCreateSuccessDialog(page);
   await expect(page.getByRole('button', { name: `View details for ${name}` })).toHaveCount(
     expectedCount,
     { timeout: 15_000 },
@@ -34,6 +42,37 @@ test.describe('create API key form', () => {
   test.beforeEach(async () => {
     const { id: userId } = await testUser;
     await db.delete(apikey).where(eq(apikey.referenceId, userId));
+  });
+
+  test('opens a success dialog with the full secret and snippets', async ({ page, context }) => {
+    const keyName = 'Reveal dialog key';
+
+    const baseUrl = process.env['E2E_BASE_URL']?.replace(/\/$/, '') ?? 'http://localhost:3001';
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseUrl });
+
+    await page.goto('/dashboard');
+    await page.locator('#api-key-create-name').fill(keyName);
+    await page.getByRole('button', { name: 'Create key' }).click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible({ timeout: 15_000 });
+    await expect(dialog.getByRole('heading', { name: keyName, level: 2 })).toBeVisible();
+    await expect(
+      dialog.getByText('Store this key in a secure place. It will not be shown again.'),
+    ).toBeVisible();
+
+    const secret = await dialog.getByRole('textbox', { name: 'API key secret' }).inputValue();
+    expect(secret.length).toBeGreaterThan(8);
+    expect(secret).not.toContain('*****');
+
+    await expect(dialog.getByText(formatApiKeyEnvLine(secret))).toBeVisible();
+    await expect(dialog.getByText(/\/v1\/security/)).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Copy key' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Copy key' }).click();
+    await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expect(dialog).not.toBeVisible();
+    await expect(page.getByRole('button', { name: `View details for ${keyName}` })).toBeVisible();
   });
 
   test('disables the form at the active key limit and re-enables after a delete', async ({
