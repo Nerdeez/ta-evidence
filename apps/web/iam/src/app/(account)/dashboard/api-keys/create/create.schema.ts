@@ -28,7 +28,10 @@ export const createApiKeySchema = z.object({
       z
         .string()
         .min(1, 'Key name is required.')
-        .max(API_KEY_NAME_MAX_LENGTH, `Key name must be at most ${API_KEY_NAME_MAX_LENGTH} characters.`),
+        .max(
+          API_KEY_NAME_MAX_LENGTH,
+          `Key name must be at most ${API_KEY_NAME_MAX_LENGTH} characters.`,
+        ),
     ),
   expiration: expirationPresetSchema,
 });

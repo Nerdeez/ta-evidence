@@ -100,81 +100,81 @@ function ApiKeysListSection({
         </p>
       ) : null}
       {keys.length === 0 ? null : (
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Key</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Created</TableHead>
-            <TableHead>Last used</TableHead>
-            <TableHead>Expires</TableHead>
-            <TableHead className="w-12 text-right">
-              <span className="sr-only">Actions</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {keys.map((apiKey) => (
-            <TableRow
-              key={apiKey.id}
-              className={[
-                'cursor-pointer transition-colors hover:bg-muted/50',
-                expired ? 'text-muted-foreground opacity-80' : undefined,
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              onClick={() => onRowSelect(apiKey)}
-            >
-              <TableCell className="font-medium text-foreground">
-                <button
-                  type="button"
-                  className="cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label={`View details for ${apiKey.name}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onRowSelect(apiKey);
-                  }}
-                >
-                  {apiKey.name}
-                </button>
-              </TableCell>
-              <TableCell>
-                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
-                  {apiKey.maskedKey}
-                </code>
-              </TableCell>
-              <TableCell>
-                <StatusBadge expired={expired} />
-              </TableCell>
-              <TableCell>
-                <BrowserOnlyText format={() => formatApiKeyDate(apiKey.createdAt)} />
-              </TableCell>
-              <TableCell>
-                <BrowserOnlyText format={() => formatLastUsed(apiKey.lastUsedAt)} />
-              </TableCell>
-              <TableCell>
-                <BrowserOnlyText format={() => formatExpiry(apiKey.expiresAt)} />
-              </TableCell>
-              <TableCell className="text-right">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="text-muted-foreground hover:text-destructive"
-                  aria-label={`Delete ${apiKey.name}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onDeleteRequest(apiKey);
-                  }}
-                >
-                  <Trash2 aria-hidden className="size-4" />
-                </Button>
-              </TableCell>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Key</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Created</TableHead>
+              <TableHead>Last used</TableHead>
+              <TableHead>Expires</TableHead>
+              <TableHead className="w-12 text-right">
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {keys.map((apiKey) => (
+              <TableRow
+                key={apiKey.id}
+                className={[
+                  'cursor-pointer transition-colors hover:bg-muted/50',
+                  expired ? 'text-muted-foreground opacity-80' : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => onRowSelect(apiKey)}
+              >
+                <TableCell className="font-medium text-foreground">
+                  <button
+                    type="button"
+                    className="cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={`View details for ${apiKey.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onRowSelect(apiKey);
+                    }}
+                  >
+                    {apiKey.name}
+                  </button>
+                </TableCell>
+                <TableCell>
+                  <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
+                    {apiKey.maskedKey}
+                  </code>
+                </TableCell>
+                <TableCell>
+                  <StatusBadge expired={expired} />
+                </TableCell>
+                <TableCell>
+                  <BrowserOnlyText format={() => formatApiKeyDate(apiKey.createdAt)} />
+                </TableCell>
+                <TableCell>
+                  <BrowserOnlyText format={() => formatLastUsed(apiKey.lastUsedAt)} />
+                </TableCell>
+                <TableCell>
+                  <BrowserOnlyText format={() => formatExpiry(apiKey.expiresAt)} />
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="text-muted-foreground hover:text-destructive"
+                    aria-label={`Delete ${apiKey.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onDeleteRequest(apiKey);
+                    }}
+                  >
+                    <Trash2 aria-hidden className="size-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
     </section>
   );

@@ -21,9 +21,7 @@ export function resetCreateApiKeyActionMock(): void {
   createMock = defaultCreateMock;
 }
 
-export async function createApiKeyAction(
-  values: CreateApiKeyValues,
-): Promise<CreateApiKeyResult> {
+export async function createApiKeyAction(values: CreateApiKeyValues): Promise<CreateApiKeyResult> {
   return createMock(values);
 }
 

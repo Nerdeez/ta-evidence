@@ -19,9 +19,7 @@ describe('ApiKeysCreateForm', () => {
     const screen = await render(<ApiKeysCreateForm maxActiveKeys={3} activeKeyCount={3} />);
 
     await expect.element(screen.getByRole('button', { name: 'Create key' })).toBeDisabled();
-    await expect
-      .element(screen.getByRole('textbox', { name: 'Key name' }))
-      .toBeDisabled();
+    await expect.element(screen.getByRole('textbox', { name: 'Key name' })).toBeDisabled();
     await expect.element(screen.getByText(activeApiKeyLimitMessage(3))).toBeVisible();
   });
 });
