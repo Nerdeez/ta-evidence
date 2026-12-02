@@ -48,7 +48,7 @@ test.describe('dashboard', () => {
       await page.goto('/dashboard');
 
       await expect(page.getByRole('heading', { name: 'API keys', level: 1 })).toBeVisible();
-      await expect(page.getByText('You have not created any API keys yet')).toBeVisible();
+      await expect(page.getByText('You have not created any API keys yet.')).toBeVisible();
     });
 
     test('opens the API key detail dialog from a table row', async ({ page }) => {

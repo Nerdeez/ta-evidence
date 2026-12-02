@@ -17,6 +17,7 @@ import { toast } from '@ta/ui/toast';
 import { Loader2, Trash2 } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore, useTransition } from 'react';
 
+import { ApiKeysCreateForm } from '../create/create.form';
 import { ApiKeysDetailDialog } from '../detail/dialog';
 import { type DashboardApiKey, formatApiKeyDate, formatExpiry, formatLastUsed } from '../utils';
 import { type DeleteApiKeyResult, deleteApiKeyAction } from './delete.action';
@@ -31,6 +32,7 @@ export { DELETE_API_KEY_SUCCESS_TITLE };
 export type ApiKeysListProps = {
   activeKeys: DashboardApiKey[];
   expiredKeys: DashboardApiKey[];
+  maxActiveKeys: number;
 };
 
 const subscribeNoop = () => () => {};
@@ -65,6 +67,7 @@ function ApiKeysListSection({
   title,
   description,
   keys,
+  emptyMessage,
   expired = false,
   onDeleteRequest,
   onRowSelect,
@@ -72,11 +75,12 @@ function ApiKeysListSection({
   title: string;
   description?: string;
   keys: DashboardApiKey[];
+  emptyMessage?: string;
   expired?: boolean;
   onDeleteRequest: (key: DashboardApiKey) => void;
   onRowSelect: (key: DashboardApiKey) => void;
 }) {
-  if (keys.length === 0) {
+  if (keys.length === 0 && !emptyMessage) {
     return null;
   }
 
@@ -90,81 +94,88 @@ function ApiKeysListSection({
         </h2>
         {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Key</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Created</TableHead>
-            <TableHead>Last used</TableHead>
-            <TableHead>Expires</TableHead>
-            <TableHead className="w-12 text-right">
-              <span className="sr-only">Actions</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {keys.map((apiKey) => (
-            <TableRow
-              key={apiKey.id}
-              className={[
-                'cursor-pointer transition-colors hover:bg-muted/50',
-                expired ? 'text-muted-foreground opacity-80' : undefined,
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              onClick={() => onRowSelect(apiKey)}
-            >
-              <TableCell className="font-medium text-foreground">
-                <button
-                  type="button"
-                  className="cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label={`View details for ${apiKey.name}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onRowSelect(apiKey);
-                  }}
-                >
-                  {apiKey.name}
-                </button>
-              </TableCell>
-              <TableCell>
-                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
-                  {apiKey.maskedKey}
-                </code>
-              </TableCell>
-              <TableCell>
-                <StatusBadge expired={expired} />
-              </TableCell>
-              <TableCell>
-                <BrowserOnlyText format={() => formatApiKeyDate(apiKey.createdAt)} />
-              </TableCell>
-              <TableCell>
-                <BrowserOnlyText format={() => formatLastUsed(apiKey.lastUsedAt)} />
-              </TableCell>
-              <TableCell>
-                <BrowserOnlyText format={() => formatExpiry(apiKey.expiresAt)} />
-              </TableCell>
-              <TableCell className="text-right">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  className="text-muted-foreground hover:text-destructive"
-                  aria-label={`Delete ${apiKey.name}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onDeleteRequest(apiKey);
-                  }}
-                >
-                  <Trash2 aria-hidden className="size-4" />
-                </Button>
-              </TableCell>
+      {keys.length === 0 && emptyMessage ? (
+        <p className="rounded-lg border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-sm text-muted-foreground">
+          {emptyMessage}
+        </p>
+      ) : null}
+      {keys.length === 0 ? null : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Key</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Created</TableHead>
+              <TableHead>Last used</TableHead>
+              <TableHead>Expires</TableHead>
+              <TableHead className="w-12 text-right">
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {keys.map((apiKey) => (
+              <TableRow
+                key={apiKey.id}
+                className={[
+                  'cursor-pointer transition-colors hover:bg-muted/50',
+                  expired ? 'text-muted-foreground opacity-80' : undefined,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => onRowSelect(apiKey)}
+              >
+                <TableCell className="font-medium text-foreground">
+                  <button
+                    type="button"
+                    className="cursor-pointer rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-label={`View details for ${apiKey.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onRowSelect(apiKey);
+                    }}
+                  >
+                    {apiKey.name}
+                  </button>
+                </TableCell>
+                <TableCell>
+                  <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
+                    {apiKey.maskedKey}
+                  </code>
+                </TableCell>
+                <TableCell>
+                  <StatusBadge expired={expired} />
+                </TableCell>
+                <TableCell>
+                  <BrowserOnlyText format={() => formatApiKeyDate(apiKey.createdAt)} />
+                </TableCell>
+                <TableCell>
+                  <BrowserOnlyText format={() => formatLastUsed(apiKey.lastUsedAt)} />
+                </TableCell>
+                <TableCell>
+                  <BrowserOnlyText format={() => formatExpiry(apiKey.expiresAt)} />
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    className="text-muted-foreground hover:text-destructive"
+                    aria-label={`Delete ${apiKey.name}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onDeleteRequest(apiKey);
+                    }}
+                  >
+                    <Trash2 aria-hidden className="size-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
     </section>
   );
 }
@@ -172,6 +183,7 @@ function ApiKeysListSection({
 export function ApiKeysList({
   activeKeys: initialActiveKeys,
   expiredKeys: initialExpiredKeys,
+  maxActiveKeys,
 }: ApiKeysListProps) {
   const [activeKeys, setActiveKeys] = useState(initialActiveKeys);
   const [expiredKeys, setExpiredKeys] = useState(initialExpiredKeys);
@@ -218,16 +230,6 @@ export function ApiKeysList({
     });
   };
 
-  const isEmpty = activeKeys.length === 0 && expiredKeys.length === 0;
-
-  if (isEmpty) {
-    return (
-      <p className="rounded-lg border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
-        You have not created any API keys yet. Key creation will be available here soon.
-      </p>
-    );
-  }
-
   return (
     <>
       <ApiKeysDetailDialog
@@ -254,9 +256,11 @@ export function ApiKeysList({
         <ApiKeysListSection
           title="Active keys"
           keys={activeKeys}
+          emptyMessage="You have not created any API keys yet."
           onDeleteRequest={setPendingDelete}
           onRowSelect={(key) => setDetailSelection({ key, expired: false })}
         />
+        <ApiKeysCreateForm maxActiveKeys={maxActiveKeys} activeKeyCount={activeKeys.length} />
         <ApiKeysListSection
           title="Expired keys"
           description="Expired keys are kept for your records. They no longer authenticate API requests."

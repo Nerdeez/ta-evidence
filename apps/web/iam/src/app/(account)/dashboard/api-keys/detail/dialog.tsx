@@ -51,14 +51,14 @@ export function ApiKeysDetailDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[min(90vh,40rem)] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
+        <DialogHeader className="pr-8">
           <DialogTitle>{apiKey.name}</DialogTitle>
           <DialogDescription>
             API key details and integration examples. The full secret cannot be shown again after
             creation.
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-center gap-2" data-slot="api-key-detail-summary">
             <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
               {apiKey.maskedKey}
