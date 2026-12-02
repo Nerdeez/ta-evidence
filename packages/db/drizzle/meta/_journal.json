@@ -22,6 +22,13 @@
       "when": 1793529043782,
       "tag": "0002_dashing_red_wolf",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796223795982,
+      "tag": "0003_opposite_northstar",
+      "breakpoints": true
     }
   ]
 }
