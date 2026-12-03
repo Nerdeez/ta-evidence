@@ -11,10 +11,18 @@ import { eq } from 'drizzle-orm';
 import { type AuthUser, auth } from '../better-auth/api.auth.js';
 
 /** DB user from Better Auth plus the plaintext password (stored on `account`, not `user`). */
-type TestEmailPasswordUser = AuthUser & { password: string };
+type TestEmailPasswordUser = AuthUser & {
+  password: string;
+  role?: string | null;
+};
 
 /** Default password for e2e users (login fixtures and signup UI tests). */
 export const e2eSignupPassword = 'E2eTestPassword1!';
+
+export type CreateTestUserOptions = {
+  /** Better Auth `user.role` after signup (omit for default signup role `user`). */
+  role?: string;
+};
 
 export type E2eSignupCredentials = {
   name: string;
@@ -83,7 +91,9 @@ export async function cleanupE2eSignup(email: string): Promise<void> {
  * Creates a user with email/password via Better Auth, then marks the email verified
  * so sign-in works with `requireEmailVerification` enabled.
  */
-async function createTestEmailPasswordUser(): Promise<TestEmailPasswordUser> {
+async function createTestEmailPasswordUser(
+  options: CreateTestUserOptions = {},
+): Promise<TestEmailPasswordUser> {
   const id = randomUUID();
   const email = `e2e+${id}@example.com`;
   const password = e2eSignupPassword;
@@ -103,10 +113,16 @@ async function createTestEmailPasswordUser(): Promise<TestEmailPasswordUser> {
 
   await db.update(user).set({ emailVerified: true }).where(eq(user.id, signedUp.user.id));
 
+  const role = options.role;
+  if (role) {
+    await db.update(user).set({ role }).where(eq(user.id, signedUp.user.id));
+  }
+
   return {
     ...signedUp.user,
     emailVerified: true,
     password,
+    ...(role ? { role } : {}),
   };
 }
 
@@ -116,7 +132,9 @@ async function createTestEmailPasswordUser(): Promise<TestEmailPasswordUser> {
  *
  * Call once at the top of `test.describe` (synchronously). `await` the returned promise inside tests.
  */
-export function createTestUser(): Promise<TestEmailPasswordUser> {
+export function createTestUser(
+  options: CreateTestUserOptions = {},
+): Promise<TestEmailPasswordUser> {
   let testUser: TestEmailPasswordUser | undefined;
   let resolveUser!: (value: TestEmailPasswordUser) => void;
   let rejectUser!: (reason?: unknown) => void;
@@ -128,7 +146,7 @@ export function createTestUser(): Promise<TestEmailPasswordUser> {
 
   test.beforeAll(async () => {
     try {
-      testUser = await createTestEmailPasswordUser();
+      testUser = await createTestEmailPasswordUser(options);
       resolveUser(testUser);
     } catch (error) {
       rejectUser(error);

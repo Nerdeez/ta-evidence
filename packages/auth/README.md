@@ -18,7 +18,7 @@ The **IAM web app** (`@ta/web-iam`) is the auth **server**: it mounts Better Aut
 | ------------------ | ---------------------------------------------------------------------------------------- |
 | `@ta/auth`         | Better Auth instance (`auth`, session types)                                             |
 | `@ta/auth/api-key` | `PublicApiKey`, `formatMaskedApiKeyDisplay`, verification (`verifyApiKeyFromHeaders`, …) |
-| `@ta/auth/next`    | Next.js `auth`, session helpers (`requireSession`, `requireAdminSession`), permissions exports |
+| `@ta/auth/next`    | Next.js `auth`, `requireSession`, `requirePermission` / `canPermission`, permissions exports |
 | `@ta/auth/testing` | Test helpers: `createTestApiKey`, `createTestUser`, `beforeEachSignIn`, `signInTestUser`, `apiKeyHeaders` (not for production) |
 
 ## Stack

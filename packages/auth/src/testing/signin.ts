@@ -3,7 +3,7 @@
  */
 import { expect, type Page, test } from '@playwright/test';
 
-import { createTestUser } from './user.js';
+import { type CreateTestUserOptions, createTestUser } from './user.js';
 
 const SIGN_IN_EMAIL_PATH = '/api/auth/sign-in/email';
 
@@ -43,9 +43,13 @@ export async function signInTestUser(
  *
  * The user is shared by every test in the `describe`, and each `beforeEach` signs in with the
  * original password. Put tests that change login credentials in their own `describe`.
+ *
+ * Pass `{ role: 'admin' }` to create an admin user instead of the default `user` role.
  */
-export function beforeEachSignIn(): ReturnType<typeof createTestUser> {
-  const testUser = createTestUser();
+export function beforeEachSignIn(
+  options: CreateTestUserOptions = {},
+): ReturnType<typeof createTestUser> {
+  const testUser = createTestUser(options);
 
   test.beforeEach(async ({ page }) => {
     const { email, password } = await testUser;

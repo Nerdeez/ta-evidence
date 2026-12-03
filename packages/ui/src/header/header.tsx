@@ -1,4 +1,10 @@
-import { type AuthUser, getServerSession } from '@ta/auth/next';
+import {
+  type AuthPermissions,
+  type AuthUser,
+  canPermission,
+  getAuthBaseUrl,
+  getServerSession,
+} from '@ta/auth/next';
 
 import { cn } from '#utils';
 import { buttonVariants } from '../button/button.js';
@@ -14,6 +20,11 @@ const GITHUB_REPO_URL = 'https://github.com/Nerdeez/ta-evidence';
 
 const DEFAULT_SIGN_IN_PATH = '/login';
 const DEFAULT_SIGN_UP_PATH = '/signup';
+
+/** IAM admin user list path on `@ta/web-iam`; linked absolutely so it works from every app. */
+const ADMIN_USERS_PATH = '/admin/users';
+
+const adminUsersNavPermission = { user: ['list'] } satisfies AuthPermissions;
 
 export type HeaderProps = {
   signInPath?: string;
@@ -112,6 +123,7 @@ export async function Header({
 
   const session = await getServerSession();
   const user: AuthUser | null = session?.user ?? null;
+  const showAdminUsersLink = Boolean(user && (await canPermission(adminUsersNavPermission)));
 
   return (
     <>
@@ -128,6 +140,17 @@ export async function Header({
           </a>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {showAdminUsersLink ? (
+              <a
+                href={`${getAuthBaseUrl()}${ADMIN_USERS_PATH}`}
+                className={cn(
+                  buttonVariants({ variant: 'ghost', size: 'sm' }),
+                  'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                Users
+              </a>
+            ) : null}
             <HeaderAuthActions
               user={user}
               signInPath={signInPath}

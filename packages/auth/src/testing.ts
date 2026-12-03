@@ -14,6 +14,7 @@ export {
   signInTestUser,
 } from './testing/signin.js';
 export {
+  type CreateTestUserOptions,
   cleanupE2eSignup,
   createTestUser,
   type E2eSignupCredentials,
