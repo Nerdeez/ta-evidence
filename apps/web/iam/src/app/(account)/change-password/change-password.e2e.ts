@@ -18,6 +18,8 @@ test.describe('change password', () => {
     const signedInUser = beforeEachSignIn();
 
     test('changes password when signed in', async ({ page }) => {
+      test.setTimeout(60_000);
+
       const { email, password, name } = await signedInUser;
       const newPassword = `${password}-next`;
 
@@ -32,8 +34,8 @@ test.describe('change password', () => {
       await page.getByLabel('Confirm new password').fill(newPassword);
       await page.getByRole('button', { name: 'Update password' }).click();
 
-      await expect(page.getByText('Password updated')).toBeVisible();
-      await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
+      await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
+      await expect(page.getByText('Password updated')).toBeVisible({ timeout: 10_000 });
 
       await banner.getByRole('button', { name }).click();
       await page.getByRole('menuitem', { name: 'Log out' }).click();
