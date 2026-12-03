@@ -2,6 +2,7 @@ import {
   type AuthPermissions,
   type AuthUser,
   canPermission,
+  getAuthBaseUrl,
   getServerSession,
 } from '@ta/auth/next';
 
@@ -20,7 +21,7 @@ const GITHUB_REPO_URL = 'https://github.com/Nerdeez/ta-evidence';
 const DEFAULT_SIGN_IN_PATH = '/login';
 const DEFAULT_SIGN_UP_PATH = '/signup';
 
-/** IAM admin user list (`@ta/web-iam`); shown when the signed-in user can list users. */
+/** IAM admin user list path on `@ta/web-iam`; linked absolutely so it works from every app. */
 const ADMIN_USERS_PATH = '/admin/users';
 
 const adminUsersNavPermission = { user: ['list'] } satisfies AuthPermissions;
@@ -141,7 +142,7 @@ export async function Header({
           <div className="flex items-center gap-2 sm:gap-3">
             {showAdminUsersLink ? (
               <a
-                href={ADMIN_USERS_PATH}
+                href={`${getAuthBaseUrl()}${ADMIN_USERS_PATH}`}
                 className={cn(
                   buttonVariants({ variant: 'ghost', size: 'sm' }),
                   'text-muted-foreground hover:text-foreground',

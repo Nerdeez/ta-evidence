@@ -16,8 +16,9 @@ test.describe('admin users', () => {
 
     test('denies users without list permission', async ({ page }) => {
       const response = await page.goto('/admin/users');
-      expect(response?.status()).toBeGreaterThanOrEqual(400);
+      expect(response?.status()).toBe(403);
       await expect(page).toHaveURL(/\/admin\/users$/);
+      await expect(page.getByRole('heading', { name: 'Access denied', level: 1 })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Users', level: 1 })).not.toBeVisible();
     });
   });

@@ -14,9 +14,6 @@ export {
   ac,
   authRoles,
   canPermission,
-  formatRequiredPermissions,
-  isMissingRequiredPermissionsError,
-  MISSING_REQUIRED_PERMISSIONS_CODE,
   requirePermission,
   userHasPermission,
 } from './better-auth/permissions.js';

@@ -29,10 +29,12 @@ export function createNextConfig(options: CreateNextConfigOptions = {}): NextCon
     monorepoEnvLoaded = true;
   }
 
-  const { transpilePackages, ...rest } = options;
+  const { transpilePackages, experimental, ...rest } = options;
 
   return {
     ...rest,
+    // `@ta/auth/next` `requirePermission` calls `forbidden()`, which needs `authInterrupts`.
+    experimental: { authInterrupts: true, ...experimental },
     transpilePackages: [...new Set([...defaultTranspilePackages, ...(transpilePackages ?? [])])],
   };
 }
