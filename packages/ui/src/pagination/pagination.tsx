@@ -1,7 +1,10 @@
+import { mergeProps } from '@base-ui/react/merge-props';
+import type { VariantProps } from 'class-variance-authority';
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react';
 import type * as React from 'react';
+import { cloneElement, isValidElement } from 'react';
 import { cn } from '#utils';
-import { Button } from '../button/button.js';
+import { buttonVariants } from '../button/button.js';
 
 function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
   return (
@@ -30,8 +33,10 @@ function PaginationItem({ ...props }: React.ComponentProps<'li'>) {
 
 type PaginationLinkProps = {
   isActive?: boolean;
-} & Pick<React.ComponentProps<typeof Button>, 'size' | 'render'> &
-  React.ComponentProps<'a'>;
+  render?: React.ReactElement;
+  children?: React.ReactNode;
+} & React.ComponentProps<'a'> &
+  Pick<VariantProps<typeof buttonVariants>, 'size'>;
 
 function PaginationLink({
   className,
@@ -39,28 +44,34 @@ function PaginationLink({
   size = 'icon',
   render,
   children,
+  href,
   ...props
 }: PaginationLinkProps) {
-  return (
-    <Button
-      variant={isActive ? 'outline' : 'ghost'}
-      size={size}
-      className={className}
-      nativeButton={false}
-      render={
-        render ?? (
-          <a
-            aria-current={isActive ? 'page' : undefined}
-            data-slot="pagination-link"
-            data-active={isActive}
-            {...props}
-          />
-        )
-      }
-    >
-      {children}
-    </Button>
-  );
+  const linkProps: React.ComponentProps<'a'> & Record<string, unknown> = {
+    ...props,
+    ...(href != null ? { href } : {}),
+    ...(isActive ? { 'aria-current': 'page' as const } : {}),
+    'data-slot': 'pagination-link',
+    ...(isActive ? { 'data-active': true } : {}),
+    className: cn(
+      buttonVariants({
+        variant: isActive ? 'outline' : 'ghost',
+        size,
+        className,
+      }),
+    ),
+  };
+
+  if (render && isValidElement(render)) {
+    return cloneElement(
+      render,
+      mergeProps(linkProps, render.props as Record<string, unknown>),
+      children,
+    );
+  }
+
+  const Tag = href != null ? 'a' : 'span';
+  return <Tag {...linkProps}>{children}</Tag>;
 }
 
 function PaginationPrevious({

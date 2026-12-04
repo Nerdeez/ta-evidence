@@ -1,7 +1,10 @@
 const DEFAULT_ADMIN_USERS_PAGE_SIZE = 50;
 const ADMIN_USERS_PAGE_SIZE_ENV = 'IAM_ADMIN_USERS_PAGE_SIZE';
 
-/** Users per page on `/admin/users` (`IAM_ADMIN_USERS_PAGE_SIZE`, default 50). */
+/**
+ * Default and maximum rows per page on `/admin/users` (`IAM_ADMIN_USERS_PAGE_SIZE`, default 50).
+ * Optional `?pageSize=` may be lower but not above this value.
+ */
 export function getAdminUsersPageSize(): number {
   const raw = process.env[ADMIN_USERS_PAGE_SIZE_ENV]?.trim();
   if (!raw) {
@@ -12,6 +15,52 @@ export function getAdminUsersPageSize(): number {
     return DEFAULT_ADMIN_USERS_PAGE_SIZE;
   }
   return parsed;
+}
+
+function parsePositiveIntParam(raw: string | string[] | undefined): number | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value) {
+    return undefined;
+  }
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isFinite(parsed) || parsed < 1) {
+    return undefined;
+  }
+  return parsed;
+}
+
+function cappedPageSizeFromQuery(searchParams: {
+  pageSize?: string | string[];
+}): number | undefined {
+  const fromQuery = parsePositiveIntParam(searchParams.pageSize);
+  if (fromQuery === undefined) {
+    return undefined;
+  }
+  return Math.min(fromQuery, getAdminUsersPageSize());
+}
+
+/** Page size for the list request (`pageSize` query capped at `IAM_ADMIN_USERS_PAGE_SIZE`). */
+export function resolveAdminUsersPageSize(searchParams: { pageSize?: string | string[] }): number {
+  return cappedPageSizeFromQuery(searchParams) ?? getAdminUsersPageSize();
+}
+
+/** When set, pagination links keep this capped `pageSize` query param. */
+export function adminUsersPageSizeQueryParam(searchParams: {
+  pageSize?: string | string[];
+}): number | undefined {
+  return cappedPageSizeFromQuery(searchParams);
+}
+
+export function buildAdminUsersListPath(page: number, pageSizeQuery?: number): string {
+  const params = new URLSearchParams();
+  if (page > 1) {
+    params.set('page', String(page));
+  }
+  if (pageSizeQuery !== undefined) {
+    params.set('pageSize', String(pageSizeQuery));
+  }
+  const query = params.toString();
+  return query ? `/admin/users?${query}` : '/admin/users';
 }
 
 const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {

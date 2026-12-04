@@ -3,7 +3,12 @@ import 'server-only';
 import { auth } from '@ta/auth/next';
 import { headers } from 'next/headers';
 
-import { adminUsersPageCount, getAdminUsersPageSize, parseAdminUsersPage } from './utils';
+import {
+  adminUsersPageCount,
+  adminUsersPageSizeQueryParam,
+  parseAdminUsersPage,
+  resolveAdminUsersPageSize,
+} from './utils';
 
 type ListedUser = Awaited<ReturnType<typeof auth.api.listUsers>>['users'][number];
 
@@ -22,6 +27,8 @@ export type AdminUsersListResult = {
   page: number;
   pageSize: number;
   pageCount: number;
+  /** Present when the request included a `pageSize` query param. */
+  pageSizeQuery?: number;
 };
 
 function toAdminUserRow(user: ListedUser): AdminUserRow {
@@ -38,8 +45,10 @@ function toAdminUserRow(user: ListedUser): AdminUserRow {
 
 export async function loadAdminUsersList(searchParams: {
   page?: string | string[];
+  pageSize?: string | string[];
 }): Promise<AdminUsersListResult> {
-  const pageSize = getAdminUsersPageSize();
+  const pageSizeQuery = adminUsersPageSizeQueryParam(searchParams);
+  const pageSize = resolveAdminUsersPageSize(searchParams);
   let page = parseAdminUsersPage(searchParams.page);
   const requestHeaders = await headers();
 
@@ -72,5 +81,6 @@ export async function loadAdminUsersList(searchParams: {
     page,
     pageSize,
     pageCount,
+    ...(pageSizeQuery !== undefined ? { pageSizeQuery } : {}),
   };
 }

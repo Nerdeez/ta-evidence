@@ -1,6 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { adminUsersPageCount, getAdminUsersPageSize, parseAdminUsersPage } from './utils';
+import {
+  adminUsersPageCount,
+  buildAdminUsersListPath,
+  getAdminUsersPageSize,
+  parseAdminUsersPage,
+  resolveAdminUsersPageSize,
+} from './utils';
 
 const envKey = 'IAM_ADMIN_USERS_PAGE_SIZE';
 
@@ -45,5 +51,37 @@ describe('adminUsersPageCount', () => {
     expect(adminUsersPageCount(0, 50)).toBe(1);
     expect(adminUsersPageCount(1, 50)).toBe(1);
     expect(adminUsersPageCount(51, 50)).toBe(2);
+  });
+});
+
+describe('resolveAdminUsersPageSize', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    delete process.env[envKey];
+  });
+
+  it('uses a lower pageSize from the query', () => {
+    expect(resolveAdminUsersPageSize({ pageSize: '2' })).toBe(2);
+  });
+
+  it('caps pageSize query at IAM_ADMIN_USERS_PAGE_SIZE', () => {
+    process.env[envKey] = '50';
+    expect(resolveAdminUsersPageSize({ pageSize: '100' })).toBe(50);
+    expect(resolveAdminUsersPageSize({ pageSize: '10' })).toBe(10);
+  });
+
+  it('honors pageSize query in production when below the cap', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    process.env[envKey] = '10';
+    expect(resolveAdminUsersPageSize({ pageSize: '2' })).toBe(2);
+    expect(resolveAdminUsersPageSize({ pageSize: '20' })).toBe(10);
+  });
+});
+
+describe('buildAdminUsersListPath', () => {
+  it('builds list URLs with optional page and pageSize', () => {
+    expect(buildAdminUsersListPath(1)).toBe('/admin/users');
+    expect(buildAdminUsersListPath(1, 1)).toBe('/admin/users?pageSize=1');
+    expect(buildAdminUsersListPath(2, 1)).toBe('/admin/users?page=2&pageSize=1');
   });
 });

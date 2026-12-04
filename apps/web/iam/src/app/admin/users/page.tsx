@@ -3,12 +3,12 @@ import { AdminUsersPagination } from './list/pagination';
 import { loadAdminUsersList } from './list/server';
 
 type AdminUsersPageProps = {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{ page?: string | string[]; pageSize?: string | string[] }>;
 };
 
 export default async function AdminUsersPage({ searchParams }: AdminUsersPageProps) {
   const params = await searchParams;
-  const { users, total, page, pageCount } = await loadAdminUsersList(params);
+  const { users, total, page, pageCount, pageSizeQuery } = await loadAdminUsersList(params);
 
   return (
     <main className="mx-auto max-w-7xl flex-1 px-6 py-10">
@@ -21,7 +21,12 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
 
       <div className="flex flex-col gap-6">
         <AdminUsersList users={users} />
-        <AdminUsersPagination page={page} pageCount={pageCount} total={total} />
+        <AdminUsersPagination
+          page={page}
+          pageCount={pageCount}
+          total={total}
+          {...(pageSizeQuery !== undefined ? { pageSizeQuery } : {})}
+        />
       </div>
     </main>
   );
