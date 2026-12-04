@@ -37,6 +37,10 @@
       "types": "./dist/label/label.d.ts",
       "import": "./dist/label/label.js"
     },
+    "./pagination": {
+      "types": "./dist/pagination/pagination.d.ts",
+      "import": "./dist/pagination/pagination.js"
+    },
     "./separator": {
       "types": "./dist/separator/separator.d.ts",
       "import": "./dist/separator/separator.js"

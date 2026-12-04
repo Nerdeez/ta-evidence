@@ -5,7 +5,7 @@
 import { expect, test } from '@playwright/test';
 import { beforeEachSignIn } from '@ta/auth/testing';
 
-test.describe('admin users', () => {
+test.describe('users', () => {
   test('redirects unauthenticated visitors to login', async ({ page }) => {
     await page.goto('/admin/users');
     await expect(page).toHaveURL(/\/login$/);
@@ -24,13 +24,16 @@ test.describe('admin users', () => {
   });
 
   test.describe('admin user', () => {
-    beforeEachSignIn({ role: 'admin' });
+    const adminUser = beforeEachSignIn({ role: 'admin' });
 
-    test('allows admins to view the placeholder users page', async ({ page }) => {
+    test('lists users in a table', async ({ page }) => {
+      const { email } = await adminUser;
+
       await page.goto('/admin/users');
       await expect(page).toHaveURL(/\/admin\/users$/);
       await expect(page.getByRole('heading', { name: 'Users', level: 1 })).toBeVisible();
-      await expect(page.getByText('Admin user management — coming soon.')).toBeVisible();
+      await expect(page.getByRole('columnheader', { name: 'Email' })).toBeVisible();
+      await expect(page.getByRole('cell', { name: email })).toBeVisible();
     });
   });
 });
