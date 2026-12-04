@@ -24,6 +24,11 @@ describe('getAdminUsersPageSize', () => {
     expect(getAdminUsersPageSize()).toBe(10);
   });
 
+  it('caps the override at 100', () => {
+    process.env[envKey] = '50000';
+    expect(getAdminUsersPageSize()).toBe(100);
+  });
+
   it('falls back when the override is invalid', () => {
     process.env[envKey] = '0';
     expect(getAdminUsersPageSize()).toBe(50);

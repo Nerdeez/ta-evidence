@@ -33,6 +33,8 @@ function PaginationItem({ ...props }: React.ComponentProps<'li'>) {
 
 type PaginationLinkProps = {
   isActive?: boolean;
+  /** Renders a non-interactive `role="link"` with `aria-disabled`; `href` and `render` are ignored. */
+  disabled?: boolean;
   render?: React.ReactElement;
   children?: React.ReactNode;
 } & React.ComponentProps<'a'> &
@@ -41,6 +43,7 @@ type PaginationLinkProps = {
 function PaginationLink({
   className,
   isActive,
+  disabled,
   size = 'icon',
   render,
   children,
@@ -49,7 +52,7 @@ function PaginationLink({
 }: PaginationLinkProps) {
   const linkProps: React.ComponentProps<'a'> & Record<string, unknown> = {
     ...props,
-    ...(href != null ? { href } : {}),
+    ...(href != null && !disabled ? { href } : {}),
     ...(isActive ? { 'aria-current': 'page' as const } : {}),
     'data-slot': 'pagination-link',
     ...(isActive ? { 'data-active': true } : {}),
@@ -59,8 +62,17 @@ function PaginationLink({
         size,
         className,
       }),
+      disabled && 'pointer-events-none opacity-50',
     ),
   };
+
+  if (disabled) {
+    return (
+      <a {...linkProps} role="link" aria-disabled="true" data-disabled="">
+        {children}
+      </a>
+    );
+  }
 
   if (render && isValidElement(render)) {
     return cloneElement(

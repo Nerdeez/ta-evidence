@@ -35,6 +35,22 @@ describe('Pagination', () => {
       .toHaveAttribute('href', '/users?page=3');
   });
 
+  it('renders a disabled control without href', async () => {
+    const screen = await render(
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious disabled href="/users?page=0" />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>,
+    );
+
+    const previous = screen.getByRole('link', { name: 'Go to previous page' });
+    await expect.element(previous).toHaveAttribute('aria-disabled', 'true');
+    await expect.element(previous).not.toHaveAttribute('href');
+  });
+
   it('merges aria-label onto a custom link render', async () => {
     const screen = await render(
       <Pagination>

@@ -2,10 +2,12 @@ import 'server-only';
 
 import { auth } from '@ta/auth/next';
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 import {
   adminUsersPageCount,
   adminUsersPageSizeQueryParam,
+  buildAdminUsersListPath,
   parseAdminUsersPage,
   resolveAdminUsersPageSize,
 } from './utils';
@@ -49,30 +51,20 @@ export async function loadAdminUsersList(searchParams: {
 }): Promise<AdminUsersListResult> {
   const pageSizeQuery = adminUsersPageSizeQueryParam(searchParams);
   const pageSize = resolveAdminUsersPageSize(searchParams);
-  let page = parseAdminUsersPage(searchParams.page);
-  const requestHeaders = await headers();
+  const page = parseAdminUsersPage(searchParams.page);
 
-  let offset = (page - 1) * pageSize;
-  let result = await auth.api.listUsers({
+  const result = await auth.api.listUsers({
     query: {
       limit: pageSize,
-      offset,
+      offset: (page - 1) * pageSize,
     },
-    headers: requestHeaders,
+    headers: await headers(),
   });
 
   const total = result.total ?? 0;
   const pageCount = adminUsersPageCount(total, pageSize);
   if (page > pageCount) {
-    page = pageCount;
-    offset = (page - 1) * pageSize;
-    result = await auth.api.listUsers({
-      query: {
-        limit: pageSize,
-        offset,
-      },
-      headers: requestHeaders,
-    });
+    redirect(buildAdminUsersListPath(pageCount, pageSizeQuery));
   }
 
   return {

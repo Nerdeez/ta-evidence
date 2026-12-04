@@ -15,8 +15,6 @@ export type AdminUsersPaginationProps = {
   pageSizeQuery?: number;
 };
 
-const disabledPagerClass = 'pointer-events-none opacity-50';
-
 export function AdminUsersPagination({
   page,
   pageCount,
@@ -40,14 +38,14 @@ export function AdminUsersPagination({
         <PaginationContent>
           <PaginationItem>
             {onFirstPage ? (
-              <PaginationPrevious aria-disabled className={disabledPagerClass} tabIndex={-1} />
+              <PaginationPrevious disabled />
             ) : (
               <PaginationPrevious href={buildAdminUsersListPath(page - 1, pageSizeQuery)} />
             )}
           </PaginationItem>
           <PaginationItem>
             {onLastPage ? (
-              <PaginationNext aria-disabled className={disabledPagerClass} tabIndex={-1} />
+              <PaginationNext disabled />
             ) : (
               <PaginationNext href={buildAdminUsersListPath(page + 1, pageSizeQuery)} />
             )}

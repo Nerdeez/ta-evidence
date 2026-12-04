@@ -1,9 +1,10 @@
 const DEFAULT_ADMIN_USERS_PAGE_SIZE = 50;
+const MAX_ADMIN_USERS_PAGE_SIZE = 100;
 const ADMIN_USERS_PAGE_SIZE_ENV = 'IAM_ADMIN_USERS_PAGE_SIZE';
 
 /**
- * Default and maximum rows per page on `/admin/users` (`IAM_ADMIN_USERS_PAGE_SIZE`, default 50).
- * Optional `?pageSize=` may be lower but not above this value.
+ * Default and maximum rows per page on `/admin/users` (`IAM_ADMIN_USERS_PAGE_SIZE`, default 50,
+ * hard-capped at 100). Optional `?pageSize=` may be lower but not above this value.
  */
 export function getAdminUsersPageSize(): number {
   const raw = process.env[ADMIN_USERS_PAGE_SIZE_ENV]?.trim();
@@ -14,7 +15,7 @@ export function getAdminUsersPageSize(): number {
   if (!Number.isFinite(parsed) || parsed < 1) {
     return DEFAULT_ADMIN_USERS_PAGE_SIZE;
   }
-  return parsed;
+  return Math.min(parsed, MAX_ADMIN_USERS_PAGE_SIZE);
 }
 
 function parsePositiveIntParam(raw: string | string[] | undefined): number | undefined {
