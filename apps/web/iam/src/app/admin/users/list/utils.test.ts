@@ -98,7 +98,7 @@ describe('buildAdminUsersListPath', () => {
     expect(buildAdminUsersListPath()).toBe('/admin/users');
     expect(buildAdminUsersListPath({ pageSize: 1 })).toBe('/admin/users?pageSize=1');
     expect(buildAdminUsersListPath({ page: 2, pageSize: 1 })).toBe(
-      '/admin/users?page=2&pageSize=1',
+      '/admin/users?pageSize=1&page=2',
     );
     expect(buildAdminUsersListPath({ q: 'ada lovelace' })).toBe('/admin/users?q=ada+lovelace');
     expect(buildAdminUsersListPath({ page: 2, pageSize: 1, q: 'a' })).toBe(

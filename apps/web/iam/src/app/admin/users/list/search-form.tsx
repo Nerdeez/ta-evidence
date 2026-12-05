@@ -3,6 +3,8 @@
 import { Button } from '@ta/ui/button';
 import { Input } from '@ta/ui/input';
 
+import { buildAdminUsersListPath } from './utils';
+
 export type AdminUsersSearchFormProps = {
   defaultQuery?: string;
   pageSize?: number;
@@ -10,7 +12,7 @@ export type AdminUsersSearchFormProps = {
 
 export function AdminUsersSearchForm({ defaultQuery, pageSize }: AdminUsersSearchFormProps) {
   return (
-    <form action="/admin/users" className="flex max-w-md gap-2" method="get">
+    <form action={buildAdminUsersListPath()} className="flex max-w-md gap-2" method="get">
       {pageSize !== undefined ? <input name="pageSize" type="hidden" value={pageSize} /> : null}
       <Input
         aria-label="Search users by name or email"
