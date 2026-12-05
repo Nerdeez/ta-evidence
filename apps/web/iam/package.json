@@ -19,6 +19,7 @@
   "dependencies": {
     "@ta/api": "workspace:*",
     "@ta/auth": "workspace:*",
+    "@ta/db": "workspace:*",
     "@ta/next": "workspace:*",
     "@ta/ui": "workspace:*",
     "@tanstack/react-form": "catalog:",
@@ -27,15 +28,14 @@
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "drizzle-orm": "catalog:",
     "server-only": "0.0.1",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
-    "@ta/db": "workspace:*",
     "@ta/test": "workspace:*",
     "@ta/tsconfig": "workspace:*",
-    "drizzle-orm": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

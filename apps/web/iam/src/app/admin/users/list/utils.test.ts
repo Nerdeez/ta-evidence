@@ -5,6 +5,7 @@ import {
   buildAdminUsersListPath,
   getAdminUsersPageSize,
   parseAdminUsersPage,
+  parseAdminUsersSearchQuery,
   resolveAdminUsersPageSize,
 } from './utils';
 
@@ -83,10 +84,25 @@ describe('resolveAdminUsersPageSize', () => {
   });
 });
 
+describe('parseAdminUsersSearchQuery', () => {
+  it('trims and drops empty values', () => {
+    expect(parseAdminUsersSearchQuery(undefined)).toBeUndefined();
+    expect(parseAdminUsersSearchQuery('')).toBeUndefined();
+    expect(parseAdminUsersSearchQuery('   ')).toBeUndefined();
+    expect(parseAdminUsersSearchQuery('  ada  ')).toBe('ada');
+  });
+});
+
 describe('buildAdminUsersListPath', () => {
-  it('builds list URLs with optional page and pageSize', () => {
-    expect(buildAdminUsersListPath(1)).toBe('/admin/users');
-    expect(buildAdminUsersListPath(1, 1)).toBe('/admin/users?pageSize=1');
-    expect(buildAdminUsersListPath(2, 1)).toBe('/admin/users?page=2&pageSize=1');
+  it('builds list URLs with optional page, pageSize, and q', () => {
+    expect(buildAdminUsersListPath()).toBe('/admin/users');
+    expect(buildAdminUsersListPath({ pageSize: 1 })).toBe('/admin/users?pageSize=1');
+    expect(buildAdminUsersListPath({ page: 2, pageSize: 1 })).toBe(
+      '/admin/users?pageSize=1&page=2',
+    );
+    expect(buildAdminUsersListPath({ q: 'ada lovelace' })).toBe('/admin/users?q=ada+lovelace');
+    expect(buildAdminUsersListPath({ page: 2, pageSize: 1, q: 'a' })).toBe(
+      '/admin/users?q=a&pageSize=1&page=2',
+    );
   });
 });

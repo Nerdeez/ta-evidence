@@ -1,6 +1,13 @@
 const DEFAULT_ADMIN_USERS_PAGE_SIZE = 50;
 const MAX_ADMIN_USERS_PAGE_SIZE = 100;
 const ADMIN_USERS_PAGE_SIZE_ENV = 'IAM_ADMIN_USERS_PAGE_SIZE';
+const MAX_ADMIN_USERS_SEARCH_LENGTH = 200;
+
+export type AdminUsersListPathQuery = {
+  page?: number;
+  pageSize?: number;
+  q?: string;
+};
 
 /**
  * Default and maximum rows per page on `/admin/users` (`IAM_ADMIN_USERS_PAGE_SIZE`, default 50,
@@ -52,16 +59,33 @@ export function adminUsersPageSizeQueryParam(searchParams: {
   return cappedPageSizeFromQuery(searchParams);
 }
 
-export function buildAdminUsersListPath(page: number, pageSizeQuery?: number): string {
+/** Trim and cap `q`; returns undefined when empty after trim. */
+export function parseAdminUsersSearchQuery(raw: string | string[] | undefined): string | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value) {
+    return undefined;
+  }
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+  return trimmed.slice(0, MAX_ADMIN_USERS_SEARCH_LENGTH);
+}
+
+export function buildAdminUsersListPath(query: AdminUsersListPathQuery = {}): string {
+  const page = query.page ?? 1;
   const params = new URLSearchParams();
+  if (query.q) {
+    params.set('q', query.q);
+  }
+  if (query.pageSize !== undefined) {
+    params.set('pageSize', String(query.pageSize));
+  }
   if (page > 1) {
     params.set('page', String(page));
   }
-  if (pageSizeQuery !== undefined) {
-    params.set('pageSize', String(pageSizeQuery));
-  }
-  const query = params.toString();
-  return query ? `/admin/users?${query}` : '/admin/users';
+  const serialized = params.toString();
+  return serialized ? `/admin/users?${serialized}` : '/admin/users';
 }
 
 const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
