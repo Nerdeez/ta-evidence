@@ -6,20 +6,20 @@ import {
   PaginationPrevious,
 } from '@ta/ui/pagination';
 
-import { buildAdminUsersListPath } from './utils';
+import { type AdminUsersListPathQuery, buildAdminUsersListPath } from './utils';
 
 export type AdminUsersPaginationProps = {
   page: number;
   pageCount: number;
   total: number;
-  pageSizeQuery?: number;
+  listQuery?: Omit<AdminUsersListPathQuery, 'page'>;
 };
 
 export function AdminUsersPagination({
   page,
   pageCount,
   total,
-  pageSizeQuery,
+  listQuery,
 }: AdminUsersPaginationProps) {
   const showPager = total > 0 && pageCount > 1;
   if (!showPager) {
@@ -28,6 +28,7 @@ export function AdminUsersPagination({
 
   const onFirstPage = page <= 1;
   const onLastPage = page >= pageCount;
+  const pathQuery = listQuery ?? {};
 
   return (
     <div className="flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
@@ -40,14 +41,16 @@ export function AdminUsersPagination({
             {onFirstPage ? (
               <PaginationPrevious disabled />
             ) : (
-              <PaginationPrevious href={buildAdminUsersListPath(page - 1, pageSizeQuery)} />
+              <PaginationPrevious
+                href={buildAdminUsersListPath({ page: page - 1, ...pathQuery })}
+              />
             )}
           </PaginationItem>
           <PaginationItem>
             {onLastPage ? (
               <PaginationNext disabled />
             ) : (
-              <PaginationNext href={buildAdminUsersListPath(page + 1, pageSizeQuery)} />
+              <PaginationNext href={buildAdminUsersListPath({ page: page + 1, ...pathQuery })} />
             )}
           </PaginationItem>
         </PaginationContent>

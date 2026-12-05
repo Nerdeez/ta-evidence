@@ -6,6 +6,7 @@ import { formatAdminUserDate } from './utils';
 
 export type AdminUsersListProps = {
   users: AdminUserRow[];
+  searchQuery?: string;
 };
 
 function RoleCell({ role }: { role: string | null }) {
@@ -26,11 +27,11 @@ function VerifiedBadge({ verified }: { verified: boolean }) {
   );
 }
 
-export function AdminUsersList({ users }: AdminUsersListProps) {
+export function AdminUsersList({ users, searchQuery }: AdminUsersListProps) {
   if (users.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
-        No users found.
+        {searchQuery ? `No users match “${searchQuery}”.` : 'No users found.'}
       </p>
     );
   }

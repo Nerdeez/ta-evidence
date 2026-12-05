@@ -2,8 +2,12 @@
  * E2e tests for `/admin/users` access control (admin-only).
  */
 
+import { randomUUID } from 'node:crypto';
+
 import { expect, test } from '@playwright/test';
 import { beforeEachSignIn, createTestUser } from '@ta/auth/testing';
+import { db, user } from '@ta/db';
+import { eq } from 'drizzle-orm';
 
 test.describe('users', () => {
   test('redirects unauthenticated visitors to login', async ({ page }) => {
@@ -24,6 +28,9 @@ test.describe('users', () => {
   });
 
   test.describe('admin user', () => {
+    // Shared admin + DB tweaks; serial avoids auth races across workers.
+    test.describe.configure({ mode: 'serial' });
+
     const adminUser = beforeEachSignIn({ role: 'admin' });
 
     test('lists users in a table', async ({ page }) => {
@@ -36,11 +43,68 @@ test.describe('users', () => {
       await expect(page.getByRole('cell', { name: email, exact: true })).toBeVisible();
     });
 
+    test.describe('search', () => {
+      test('filters by email', async ({ page }) => {
+        const { email } = await adminUser;
+
+        await page.goto(`/admin/users?q=${encodeURIComponent(email)}`);
+        await expect(page.getByRole('cell', { name: email, exact: true })).toBeVisible();
+        await expect(page.locator('tbody tr')).toHaveCount(1);
+      });
+
+      test('filters by name', async ({ page }) => {
+        const admin = await adminUser;
+        const token = `NmSrch${randomUUID().slice(0, 8)}`;
+        await db
+          .update(user)
+          .set({ name: `${token} Display` })
+          .where(eq(user.id, admin.id));
+
+        await page.goto(`/admin/users?q=${encodeURIComponent(token)}`);
+        await expect(
+          page.getByRole('cell', { name: `${token} Display`, exact: true }),
+        ).toBeVisible();
+        await expect(page.locator('tbody tr')).toHaveCount(1);
+      });
+
+      test.describe('pagination', () => {
+        const fillerUser = createTestUser();
+
+        test('keeps q across pages', async ({ page }) => {
+          const signedInAdmin = await adminUser;
+          const filler = await fillerUser;
+          const token = `PgSrch${randomUUID().slice(0, 8)}`;
+          await db
+            .update(user)
+            .set({ name: `${token} Admin` })
+            .where(eq(user.id, signedInAdmin.id));
+          await db
+            .update(user)
+            .set({ name: `${token} Filler` })
+            .where(eq(user.id, filler.id));
+
+          const pager = page.getByRole('navigation', { name: 'pagination' });
+          await page.goto(`/admin/users?q=${encodeURIComponent(token)}&pageSize=1`);
+          await expect(pager).toBeVisible();
+          await expect(page.getByText(/^Page 1 of 2/)).toBeVisible();
+          await expect(page.locator('tbody tr')).toHaveCount(1);
+
+          await pager.getByRole('link', { name: 'Go to next page' }).click();
+          await expect(page).toHaveURL(
+            `/admin/users?q=${encodeURIComponent(token)}&pageSize=1&page=2`,
+          );
+          await expect(page.getByText(/^Page 2 of 2/)).toBeVisible();
+          await expect(page.locator('tbody tr')).toHaveCount(1);
+        });
+      });
+    });
+
     test.describe('pagination', () => {
       /** Second user so `total > 1` when page size is 1. */
       const fillerUser = createTestUser();
 
       test('navigates with one user per page', async ({ page }) => {
+        await adminUser;
         await fillerUser;
 
         const pager = page.getByRole('navigation', { name: 'pagination' });
@@ -52,7 +116,7 @@ test.describe('users', () => {
         const nextPage = pager.getByRole('link', { name: 'Go to next page' });
         await expect(nextPage).toBeVisible();
         await nextPage.click();
-        await expect(page).toHaveURL(/\/admin\/users\?page=2&pageSize=1$/);
+        await expect(page).toHaveURL(/\/admin\/users\?pageSize=1&page=2$/);
         await expect(page.getByText(/^Page 2 of \d+/)).toBeVisible();
         await expect(page.locator('tbody tr')).toHaveCount(1);
 
