@@ -1,12 +1,28 @@
 import { Badge } from '@ta/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@ta/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableSortHeaderLink,
+  tableColumnAriaSort,
+  tableSortOrder,
+} from '@ta/ui/table';
 
 import type { AdminUserRow } from './server';
-import { formatAdminUserDate } from './utils';
+import {
+  ADMIN_USERS_CREATED_SORT,
+  type AdminUsersListPathQuery,
+  type AdminUsersSortColumnLinkState,
+  adminUsersSortColumnLink,
+  formatAdminUserDate,
+} from './utils';
 
 export type AdminUsersListProps = {
   users: AdminUserRow[];
-  searchQuery?: string;
+  query: AdminUsersListPathQuery;
 };
 
 function RoleCell({ role }: { role: string | null }) {
@@ -27,11 +43,25 @@ function VerifiedBadge({ verified }: { verified: boolean }) {
   );
 }
 
-export function AdminUsersList({ users, searchQuery }: AdminUsersListProps) {
+function createdSortScreenReaderHint(
+  order: AdminUsersSortColumnLinkState['order'],
+  nextOrder: AdminUsersSortColumnLinkState['nextOrder'],
+): string {
+  const directionLabel = (value: typeof nextOrder) =>
+    value === tableSortOrder.asc ? 'oldest first' : 'newest first';
+  if (order === undefined) {
+    return 'Sort by created date';
+  }
+  return `Sorted by created date ${directionLabel(order)}. Activate to sort ${directionLabel(nextOrder)}.`;
+}
+
+export function AdminUsersList({ users, query }: AdminUsersListProps) {
+  const createdColumnSort = adminUsersSortColumnLink(query, ADMIN_USERS_CREATED_SORT);
+
   if (users.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
-        {searchQuery ? `No users match “${searchQuery}”.` : 'No users found.'}
+        {query.q ? `No users match “${query.q}”.` : 'No users found.'}
       </p>
     );
   }
@@ -45,12 +75,23 @@ export function AdminUsersList({ users, searchQuery }: AdminUsersListProps) {
             <TableHead>Email</TableHead>
             <TableHead>Role</TableHead>
             <TableHead>Email verified</TableHead>
-            <TableHead>Created</TableHead>
+            <TableHead aria-sort={tableColumnAriaSort(createdColumnSort.order)}>
+              <TableSortHeaderLink
+                href={createdColumnSort.href}
+                screenReaderHint={createdSortScreenReaderHint(
+                  createdColumnSort.order,
+                  createdColumnSort.nextOrder,
+                )}
+                {...(createdColumnSort.order !== undefined ? { order: createdColumnSort.order } : {})}
+              >
+                Created
+              </TableSortHeaderLink>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {users.map((user) => (
-            <TableRow key={user.id}>
+            <TableRow data-created-at={user.createdAt.toISOString()} key={user.id}>
               <TableCell className="font-medium">{user.name}</TableCell>
               <TableCell>{user.email}</TableCell>
               <TableCell>

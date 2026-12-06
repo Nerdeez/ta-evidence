@@ -1,13 +1,47 @@
+import {
+  defaultTableSortOrder,
+  parseTableSortOrder,
+  type TableSortOrder,
+  toggleTableSortOrder,
+} from '@ta/ui/table';
+
 const DEFAULT_ADMIN_USERS_PAGE_SIZE = 50;
 const MAX_ADMIN_USERS_PAGE_SIZE = 100;
 const ADMIN_USERS_PAGE_SIZE_ENV = 'IAM_ADMIN_USERS_PAGE_SIZE';
 const MAX_ADMIN_USERS_SEARCH_LENGTH = 200;
 
+/** Supported `sort` query values for `/admin/users` (extend when adding columns). */
+export const ADMIN_USERS_SORT_FIELDS = {
+  created: 'created',
+} as const;
+
+export type AdminUsersSortField = (typeof ADMIN_USERS_SORT_FIELDS)[keyof typeof ADMIN_USERS_SORT_FIELDS];
+
+export const ADMIN_USERS_CREATED_SORT = ADMIN_USERS_SORT_FIELDS.created;
+
+const adminUsersSortFieldSet = new Set<string>(Object.values(ADMIN_USERS_SORT_FIELDS));
+
+export function isAdminUsersSortField(value: string): value is AdminUsersSortField {
+  return adminUsersSortFieldSet.has(value);
+}
+
+export type AdminUsersSort = {
+  sort: AdminUsersSortField;
+  order: TableSortOrder;
+};
+
 export type AdminUsersListPathQuery = {
   page?: number;
   pageSize?: number;
   q?: string;
+  sort?: AdminUsersSortField;
+  order?: TableSortOrder;
 };
+
+function firstSearchParam(raw: string | string[] | undefined): string | undefined {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  return value === '' ? undefined : value;
+}
 
 /**
  * Default and maximum rows per page on `/admin/users` (`IAM_ADMIN_USERS_PAGE_SIZE`, default 50,
@@ -72,11 +106,43 @@ export function parseAdminUsersSearchQuery(raw: string | string[] | undefined): 
   return trimmed.slice(0, MAX_ADMIN_USERS_SEARCH_LENGTH);
 }
 
+export type AdminUsersSortSearchParams = {
+  sort?: string | string[];
+  order?: string | string[];
+};
+
+/** When the URL `sort` matches `sortField`, returns `{ sort, order }`; otherwise undefined. */
+export function parseAdminUsersSortForField(
+  searchParams: AdminUsersSortSearchParams,
+  sortField: AdminUsersSortField,
+): AdminUsersSort | undefined {
+  const sort = firstSearchParam(searchParams.sort);
+  if (sort !== sortField) {
+    return undefined;
+  }
+  return { sort: sortField, order: parseTableSortOrder(firstSearchParam(searchParams.order)) };
+}
+
+/** Active list sort from the URL when `sort` is a supported field. */
+export function parseAdminUsersListSort(
+  searchParams: AdminUsersSortSearchParams,
+): AdminUsersSort | undefined {
+  const sort = firstSearchParam(searchParams.sort);
+  if (!sort || !isAdminUsersSortField(sort)) {
+    return undefined;
+  }
+  return parseAdminUsersSortForField(searchParams, sort);
+}
+
 export function buildAdminUsersListPath(query: AdminUsersListPathQuery = {}): string {
   const page = query.page ?? 1;
   const params = new URLSearchParams();
   if (query.q) {
     params.set('q', query.q);
+  }
+  if (query.sort !== undefined && isAdminUsersSortField(query.sort)) {
+    params.set('sort', query.sort);
+    params.set('order', query.order ?? defaultTableSortOrder);
   }
   if (query.pageSize !== undefined) {
     params.set('pageSize', String(query.pageSize));
@@ -86,6 +152,36 @@ export function buildAdminUsersListPath(query: AdminUsersListPathQuery = {}): st
   }
   const serialized = params.toString();
   return serialized ? `/admin/users?${serialized}` : '/admin/users';
+}
+
+export type AdminUsersSortColumnLinkState = {
+  href: string;
+  nextOrder: TableSortOrder;
+  order?: TableSortOrder;
+};
+
+/** Query fields preserved in pagination/sort links (excludes current `page`). */
+export function adminUsersListQueryWithoutPage({
+  page: _page,
+  ...pathQuery
+}: AdminUsersListPathQuery): Omit<AdminUsersListPathQuery, 'page'> {
+  return pathQuery;
+}
+
+/** Href + indicator state for a server-sorted column header (toggles `order`, resets page). */
+export function adminUsersSortColumnLink(
+  query: AdminUsersListPathQuery,
+  sortField: AdminUsersSortField,
+): AdminUsersSortColumnLinkState {
+  const pathQuery = adminUsersListQueryWithoutPage(query);
+  const isActive = query.sort === sortField;
+  const activeOrder = isActive ? (query.order ?? defaultTableSortOrder) : defaultTableSortOrder;
+  const nextOrder = toggleTableSortOrder(activeOrder);
+  return {
+    href: buildAdminUsersListPath({ ...pathQuery, sort: sortField, order: nextOrder }),
+    nextOrder,
+    ...(isActive ? { order: activeOrder } : {}),
+  };
 }
 
 const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {

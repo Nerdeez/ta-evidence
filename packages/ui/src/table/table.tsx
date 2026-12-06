@@ -84,4 +84,17 @@ function TableCaption({ className, ...props }: ComponentProps<'caption'>) {
   );
 }
 
+export {
+  defaultTableSortOrder,
+  parseTableSortOrder,
+  TableSortHeaderLink,
+  type TableSortHeaderLinkProps,
+  type TableSortOrder,
+  TableSortOrderIndicator,
+  type TableSortOrderIndicatorProps,
+  tableColumnAriaSort,
+  tableSortOrder,
+  toggleTableSortOrder,
+} from './sort/sort.js';
+
 export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow };

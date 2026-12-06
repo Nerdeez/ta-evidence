@@ -2,14 +2,18 @@ import 'server-only';
 
 import { auth } from '@ta/auth/next';
 import { db, user } from '@ta/db';
-import { count, desc, ilike, or } from 'drizzle-orm';
+import { defaultTableSortOrder, tableSortOrder } from '@ta/ui/table';
+import { asc, count, desc, ilike, or } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import {
+  ADMIN_USERS_SORT_FIELDS,
+  type AdminUsersListPathQuery,
   adminUsersPageCount,
   adminUsersPageSizeQueryParam,
   buildAdminUsersListPath,
+  parseAdminUsersListSort,
   parseAdminUsersPage,
   parseAdminUsersSearchQuery,
   resolveAdminUsersPageSize,
@@ -27,13 +31,9 @@ export type AdminUserRow = {
 export type AdminUsersListResult = {
   users: AdminUserRow[];
   total: number;
-  page: number;
-  pageSize: number;
   pageCount: number;
-  /** Present when the request included a `pageSize` query param. */
-  pageSizeQuery?: number;
-  /** Present when the request included a non-empty `q` query param. */
-  searchQuery?: string;
+  /** Normalized `/admin/users` query (page + optional pageSize, q, sort, order). */
+  query: AdminUsersListPathQuery;
 };
 
 function toAdminUserRow(source: {
@@ -65,15 +65,21 @@ export async function loadAdminUsersList(searchParams: {
   page?: string | string[];
   pageSize?: string | string[];
   q?: string | string[];
+  sort?: string | string[];
+  order?: string | string[];
 }): Promise<AdminUsersListResult> {
   const pageSizeQuery = adminUsersPageSizeQueryParam(searchParams);
   const pageSize = resolveAdminUsersPageSize(searchParams);
   const page = parseAdminUsersPage(searchParams.page);
   const searchQuery = parseAdminUsersSearchQuery(searchParams.q);
+  const listSort = parseAdminUsersListSort(searchParams);
+  const sortOrder = listSort?.order ?? defaultTableSortOrder;
 
-  const listPathQuery = {
+  const query: AdminUsersListPathQuery = {
+    page,
     ...(pageSizeQuery !== undefined ? { pageSize: pageSizeQuery } : {}),
     ...(searchQuery !== undefined ? { q: searchQuery } : {}),
+    ...(listSort !== undefined ? { sort: listSort.sort, order: listSort.order } : {}),
   };
 
   const offset = (page - 1) * pageSize;
@@ -92,7 +98,11 @@ export async function loadAdminUsersList(searchParams: {
       .select()
       .from(user)
       .where(where)
-      .orderBy(desc(user.createdAt))
+      .orderBy(
+        listSort?.sort === ADMIN_USERS_SORT_FIELDS.created && sortOrder === tableSortOrder.asc
+          ? asc(user.createdAt)
+          : desc(user.createdAt),
+      )
       .limit(pageSize)
       .offset(offset);
 
@@ -102,6 +112,9 @@ export async function loadAdminUsersList(searchParams: {
       query: {
         limit: pageSize,
         offset,
+        ...(listSort?.sort === ADMIN_USERS_SORT_FIELDS.created
+          ? { sortBy: 'createdAt' as const, sortDirection: sortOrder }
+          : {}),
       },
       headers: await headers(),
     });
@@ -111,16 +124,13 @@ export async function loadAdminUsersList(searchParams: {
 
   const pageCount = adminUsersPageCount(total, pageSize);
   if (page > pageCount) {
-    redirect(buildAdminUsersListPath({ page: pageCount, ...listPathQuery }));
+    redirect(buildAdminUsersListPath({ ...query, page: pageCount }));
   }
 
   return {
     users,
     total,
-    page,
-    pageSize,
     pageCount,
-    ...(pageSizeQuery !== undefined ? { pageSizeQuery } : {}),
-    ...(searchQuery !== undefined ? { searchQuery } : {}),
+    query,
   };
 }
