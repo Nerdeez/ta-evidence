@@ -18,12 +18,26 @@ test.describe('users', () => {
   test.describe('regular user', () => {
     beforeEachSignIn();
 
-    test('denies users without list permission', async ({ page }) => {
+    /** Existing admin account used only as a target id for detail URLs. */
+    const listPermittedUser = createTestUser({ role: 'admin' });
+
+    test('denies the users list without list permission', async ({ page }) => {
       const response = await page.goto('/admin/users');
       expect(response?.status()).toBe(403);
       await expect(page).toHaveURL(/\/admin\/users$/);
       await expect(page.getByRole('heading', { name: 'Access denied', level: 1 })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Users', level: 1 })).not.toBeVisible();
+    });
+
+    test('denies user detail without list permission', async ({ page }) => {
+      const { id } = await listPermittedUser;
+      const response = await page.goto(`/admin/users/${id}`);
+      expect(response?.status()).toBe(403);
+      await expect(page).toHaveURL(`/admin/users/${id}`);
+      await expect(page.getByRole('heading', { name: 'Access denied', level: 1 })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'User not found', level: 1 }),
+      ).not.toBeVisible();
     });
   });
 
@@ -141,6 +155,39 @@ test.describe('users', () => {
         const pageTwoDates = await rowCreatedAtIso(page);
         expect(pageTwoDates).toHaveLength(1);
         expect(pageTwoDates[0]).toBe(newer.toISOString());
+      });
+    });
+
+    test.describe('user detail', () => {
+      test('opens when clicking a name in the users table', async ({ page }) => {
+        const admin = await adminUser;
+        const detailHref = `/admin/users/${admin.id}`;
+
+        await page.goto(`/admin/users?q=${encodeURIComponent(admin.email)}`);
+        await expect(page.getByRole('table')).toBeVisible();
+
+        const row = page.locator('tbody tr');
+        await expect(row).toHaveCount(1);
+
+        const nameLink = row.locator(`a[href="${detailHref}"]`);
+        const displayedName = (await nameLink.textContent())?.trim() ?? '';
+        expect(displayedName.length).toBeGreaterThan(0);
+        await nameLink.click();
+
+        await expect(page).toHaveURL(detailHref);
+        await expect(page.getByRole('heading', { name: displayedName, level: 1 })).toBeVisible();
+        await expect(page.getByText(admin.email)).toBeVisible();
+        await expect(page.getByRole('link', { name: '← Users' })).toBeVisible();
+      });
+
+      test('shows not found for a user id that does not exist', async ({ page }) => {
+        await adminUser;
+
+        const missingId = '00000000-0000-4000-8000-000000000000';
+        const response = await page.goto(`/admin/users/${missingId}`);
+        expect(response?.status()).toBe(404);
+        await expect(page.getByRole('heading', { name: 'User not found', level: 1 })).toBeVisible();
+        await expect(page.getByRole('link', { name: 'Back to users' })).toBeVisible();
       });
     });
 

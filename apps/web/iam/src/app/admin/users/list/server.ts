@@ -7,6 +7,7 @@ import { asc, count, desc, ilike, or } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { type AdminUserRow, toAdminUserRow } from '../row';
 import {
   type AdminUsersListPathQuery,
   adminUsersPageCount,
@@ -19,15 +20,6 @@ import {
   resolveAdminUsersPageSize,
 } from './utils';
 
-export type AdminUserRow = {
-  id: string;
-  name: string;
-  email: string;
-  role: string | null;
-  emailVerified: boolean;
-  createdAt: Date;
-};
-
 export type AdminUsersListResult = {
   users: AdminUserRow[];
   total: number;
@@ -35,26 +27,6 @@ export type AdminUsersListResult = {
   /** Normalized `/admin/users` query (page + optional pageSize, q, sort, order). */
   query: AdminUsersListPathQuery;
 };
-
-function toAdminUserRow(source: {
-  id: string;
-  name: string;
-  email: string;
-  role?: string | null | undefined;
-  emailVerified: boolean;
-  createdAt: Date | string;
-}): AdminUserRow {
-  const createdAt =
-    source.createdAt instanceof Date ? source.createdAt : new Date(source.createdAt);
-  return {
-    id: source.id,
-    name: source.name,
-    email: source.email,
-    role: source.role ?? null,
-    emailVerified: source.emailVerified,
-    createdAt,
-  };
-}
 
 function adminUsersSearchIlikePattern(query: string): string {
   const escaped = query.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');

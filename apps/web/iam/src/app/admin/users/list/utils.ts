@@ -141,6 +141,10 @@ export function parseAdminUsersListSort(
   return parseAdminUsersSortForField(searchParams, sort);
 }
 
+export function buildAdminUsersUserPath(userId: string): string {
+  return `/admin/users/${encodeURIComponent(userId)}`;
+}
+
 export function buildAdminUsersListPath(query: AdminUsersListPathQuery = {}): string {
   const page = query.page ?? 1;
   const params = new URLSearchParams();

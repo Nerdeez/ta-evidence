@@ -5,6 +5,7 @@ import {
   adminUsersPageCount,
   adminUsersSortColumnLink,
   buildAdminUsersListPath,
+  buildAdminUsersUserPath,
   getAdminUsersPageSize,
   parseAdminUsersListSort,
   parseAdminUsersPage,
@@ -132,6 +133,16 @@ describe('parseAdminUsersListSort', () => {
       sort: 'created',
       order: 'desc',
     });
+  });
+});
+
+describe('buildAdminUsersUserPath', () => {
+  it('builds a user detail path', () => {
+    expect(buildAdminUsersUserPath('abc-123')).toBe('/admin/users/abc-123');
+  });
+
+  it('encodes reserved characters in the user id', () => {
+    expect(buildAdminUsersUserPath('a/b?c#d')).toBe('/admin/users/a%2Fb%3Fc%23d');
   });
 });
 
