@@ -4,7 +4,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { beforeEachSignIn, createTestUser } from '@ta/auth/testing';
 import { db, user } from '@ta/db';
 import { eq } from 'drizzle-orm';
@@ -96,6 +96,51 @@ test.describe('users', () => {
           await expect(page.getByText(/^Page 2 of 2/)).toBeVisible();
           await expect(page.locator('tbody tr')).toHaveCount(1);
         });
+      });
+    });
+
+    test.describe('sort by created', () => {
+      const fillerUser = createTestUser();
+
+      async function rowCreatedAtIso(page: Page): Promise<string[]> {
+        return page
+          .locator('tbody time[datetime]')
+          .evaluateAll((times) => times.map((time) => time.getAttribute('datetime') ?? ''));
+      }
+
+      test('orders by created and keeps sort across pages', async ({ page }) => {
+        const signedInAdmin = await adminUser;
+        const filler = await fillerUser;
+        const token = `CrSrt${randomUUID().slice(0, 8)}`;
+        const older = new Date('2019-06-01T12:00:00.000Z');
+        const newer = new Date('2023-06-01T12:00:00.000Z');
+
+        await db
+          .update(user)
+          .set({ name: `${token} Older`, createdAt: older })
+          .where(eq(user.id, filler.id));
+        await db
+          .update(user)
+          .set({ name: `${token} Newer`, createdAt: newer })
+          .where(eq(user.id, signedInAdmin.id));
+
+        const listUrl = `/admin/users?q=${encodeURIComponent(token)}&sort=created&order=asc&pageSize=1`;
+        await page.goto(listUrl);
+        await expect(page).toHaveURL(listUrl);
+
+        const pageOneDates = await rowCreatedAtIso(page);
+        expect(pageOneDates).toHaveLength(1);
+        expect(pageOneDates[0]).toBe(older.toISOString());
+
+        const pager = page.getByRole('navigation', { name: 'pagination' });
+        await pager.getByRole('link', { name: 'Go to next page' }).click();
+        await expect(page).toHaveURL(
+          `/admin/users?q=${encodeURIComponent(token)}&sort=created&order=asc&pageSize=1&page=2`,
+        );
+
+        const pageTwoDates = await rowCreatedAtIso(page);
+        expect(pageTwoDates).toHaveLength(1);
+        expect(pageTwoDates[0]).toBe(newer.toISOString());
       });
     });
 

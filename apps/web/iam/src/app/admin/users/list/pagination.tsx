@@ -6,29 +6,28 @@ import {
   PaginationPrevious,
 } from '@ta/ui/pagination';
 
-import { type AdminUsersListPathQuery, buildAdminUsersListPath } from './utils';
+import {
+  type AdminUsersListPathQuery,
+  adminUsersListQueryWithoutPage,
+  buildAdminUsersListPath,
+} from './utils';
 
 export type AdminUsersPaginationProps = {
-  page: number;
   pageCount: number;
   total: number;
-  listQuery?: Omit<AdminUsersListPathQuery, 'page'>;
+  query: AdminUsersListPathQuery;
 };
 
-export function AdminUsersPagination({
-  page,
-  pageCount,
-  total,
-  listQuery,
-}: AdminUsersPaginationProps) {
+export function AdminUsersPagination({ pageCount, total, query }: AdminUsersPaginationProps) {
   const showPager = total > 0 && pageCount > 1;
   if (!showPager) {
     return null;
   }
 
+  const page = query.page ?? 1;
+  const pathQuery = adminUsersListQueryWithoutPage(query);
   const onFirstPage = page <= 1;
   const onLastPage = page >= pageCount;
-  const pathQuery = listQuery ?? {};
 
   return (
     <div className="flex flex-col gap-4 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">

@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  ADMIN_USERS_SORT_FIELDS,
   adminUsersPageCount,
+  adminUsersSortColumnLink,
   buildAdminUsersListPath,
   getAdminUsersPageSize,
+  parseAdminUsersListSort,
   parseAdminUsersPage,
   parseAdminUsersSearchQuery,
+  parseAdminUsersSortForField,
   resolveAdminUsersPageSize,
 } from './utils';
 
@@ -93,8 +97,46 @@ describe('parseAdminUsersSearchQuery', () => {
   });
 });
 
+describe('parseAdminUsersSortForField', () => {
+  it('parses sort + order when the field matches', () => {
+    expect(
+      parseAdminUsersSortForField(
+        { sort: 'created', order: 'asc' },
+        ADMIN_USERS_SORT_FIELDS.created,
+      ),
+    ).toEqual({ sort: 'created', order: 'asc' });
+    expect(
+      parseAdminUsersSortForField({ sort: 'email', order: 'asc' }, ADMIN_USERS_SORT_FIELDS.created),
+    ).toBeUndefined();
+  });
+});
+
+describe('parseAdminUsersListSort', () => {
+  it('parses supported sort fields with order', () => {
+    expect(parseAdminUsersListSort({ sort: 'created', order: 'asc' })).toEqual({
+      sort: 'created',
+      order: 'asc',
+    });
+    expect(parseAdminUsersListSort({ sort: 'created', order: 'desc' })).toEqual({
+      sort: 'created',
+      order: 'desc',
+    });
+  });
+
+  it('ignores unknown sort fields', () => {
+    expect(parseAdminUsersListSort({ sort: 'name' })).toBeUndefined();
+  });
+
+  it('defaults order to desc when sort is set without order', () => {
+    expect(parseAdminUsersListSort({ sort: 'created' })).toEqual({
+      sort: 'created',
+      order: 'desc',
+    });
+  });
+});
+
 describe('buildAdminUsersListPath', () => {
-  it('builds list URLs with optional page, pageSize, and q', () => {
+  it('builds list URLs with optional page, pageSize, q, and sort', () => {
     expect(buildAdminUsersListPath()).toBe('/admin/users');
     expect(buildAdminUsersListPath({ pageSize: 1 })).toBe('/admin/users?pageSize=1');
     expect(buildAdminUsersListPath({ page: 2, pageSize: 1 })).toBe(
@@ -104,5 +146,31 @@ describe('buildAdminUsersListPath', () => {
     expect(buildAdminUsersListPath({ page: 2, pageSize: 1, q: 'a' })).toBe(
       '/admin/users?q=a&pageSize=1&page=2',
     );
+    expect(buildAdminUsersListPath({ sort: 'created', order: 'asc' })).toBe(
+      '/admin/users?sort=created&order=asc',
+    );
+    expect(
+      buildAdminUsersListPath({ page: 2, pageSize: 1, q: 'a', sort: 'created', order: 'asc' }),
+    ).toBe('/admin/users?q=a&sort=created&order=asc&pageSize=1&page=2');
+  });
+});
+
+describe('adminUsersSortColumnLink', () => {
+  const created = ADMIN_USERS_SORT_FIELDS.created;
+
+  it('treats created desc as the active default when no sort is set', () => {
+    expect(adminUsersSortColumnLink({ page: 3, q: 'a' }, created)).toEqual({
+      href: '/admin/users?q=a&sort=created&order=asc',
+      nextOrder: 'asc',
+      order: 'desc',
+    });
+  });
+
+  it('toggles the active order and resets page', () => {
+    expect(adminUsersSortColumnLink({ page: 2, sort: created, order: 'asc' }, created)).toEqual({
+      href: '/admin/users?sort=created&order=desc',
+      nextOrder: 'desc',
+      order: 'asc',
+    });
   });
 });

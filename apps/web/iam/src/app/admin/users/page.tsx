@@ -8,18 +8,14 @@ type AdminUsersPageProps = {
     page?: string | string[];
     pageSize?: string | string[];
     q?: string | string[];
+    sort?: string | string[];
+    order?: string | string[];
   }>;
 };
 
 export default async function AdminUsersPage({ searchParams }: AdminUsersPageProps) {
   const params = await searchParams;
-  const { users, total, page, pageCount, pageSizeQuery, searchQuery } =
-    await loadAdminUsersList(params);
-
-  const listQuery = {
-    ...(pageSizeQuery !== undefined ? { pageSize: pageSizeQuery } : {}),
-    ...(searchQuery !== undefined ? { q: searchQuery } : {}),
-  };
+  const { users, total, pageCount, query } = await loadAdminUsersList(params);
 
   return (
     <main className="mx-auto max-w-7xl flex-1 px-6 py-10">
@@ -29,18 +25,9 @@ export default async function AdminUsersPage({ searchParams }: AdminUsersPagePro
       </header>
 
       <div className="flex flex-col gap-6">
-        <AdminUsersSearchForm
-          key={searchQuery ?? ''}
-          {...(searchQuery !== undefined ? { defaultQuery: searchQuery } : {})}
-          {...(pageSizeQuery !== undefined ? { pageSize: pageSizeQuery } : {})}
-        />
-        <AdminUsersList users={users} {...(searchQuery !== undefined ? { searchQuery } : {})} />
-        <AdminUsersPagination
-          listQuery={listQuery}
-          page={page}
-          pageCount={pageCount}
-          total={total}
-        />
+        <AdminUsersSearchForm key={query.q ?? ''} query={query} />
+        <AdminUsersList query={query} users={users} />
+        <AdminUsersPagination pageCount={pageCount} query={query} total={total} />
       </div>
     </main>
   );
