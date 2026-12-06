@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ac, adminRole, authRoles, dataPortalRole, userRole } from './permissions.js';
+import { ac, adminRole, authRoles, dataManagerRole, userRole } from './permissions.js';
 
 describe('auth permissions', () => {
   it('grants admins user list permission', () => {
@@ -11,13 +11,13 @@ describe('auth permissions', () => {
     expect(userRole.authorize({ user: ['list'] }).success).toBe(false);
   });
 
-  it('exposes dataPortal q10 upload without admin user powers', () => {
-    expect(dataPortalRole.authorize({ q10: ['upload'] }).success).toBe(true);
-    expect(dataPortalRole.authorize({ user: ['list'] }).success).toBe(false);
+  it('exposes dataManager q10 upload without admin user powers', () => {
+    expect(dataManagerRole.authorize({ q10: ['upload'] }).success).toBe(true);
+    expect(dataManagerRole.authorize({ user: ['list'] }).success).toBe(false);
   });
 
-  it('registers user, admin, and dataPortal roles on the access controller', () => {
-    expect(Object.keys(authRoles).sort()).toEqual(['admin', 'dataPortal', 'user']);
+  it('registers user, admin, and dataManager roles on the access controller', () => {
+    expect(Object.keys(authRoles).sort()).toEqual(['admin', 'dataManager', 'user']);
     expect(ac).toBeDefined();
   });
 });

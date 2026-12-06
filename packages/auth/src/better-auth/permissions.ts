@@ -28,15 +28,15 @@ export const adminRole = ac.newRole({
   ...adminAc.statements,
 });
 
-/** Q10 data portal — enforced in a separate app in a later track. */
-export const dataPortalRole = ac.newRole({
+/** Q10 data workflows — enforced in a separate app in a later track. */
+export const dataManagerRole = ac.newRole({
   q10: ['list', 'read', 'upload', 'delete'],
 });
 
 export const authRoles = {
   user: userRole,
   admin: adminRole,
-  dataPortal: dataPortalRole,
+  dataManager: dataManagerRole,
 } as const;
 
 function toPermissionBody(permissions: AuthPermissions): Record<string, string[]> {
