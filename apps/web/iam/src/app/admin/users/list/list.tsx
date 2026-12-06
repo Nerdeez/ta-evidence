@@ -10,13 +10,15 @@ import {
   tableColumnAriaSort,
   tableSortOrder,
 } from '@ta/ui/table';
+import Link from 'next/link';
 
-import type { AdminUserRow } from './server';
+import type { AdminUserRow } from '../row';
 import {
   ADMIN_USERS_CREATED_SORT,
   type AdminUsersListPathQuery,
   type AdminUsersSortColumnLinkState,
   adminUsersSortColumnLink,
+  buildAdminUsersUserPath,
   formatAdminUserDate,
 } from './utils';
 
@@ -94,7 +96,11 @@ export function AdminUsersList({ users, query }: AdminUsersListProps) {
         <TableBody>
           {users.map((user) => (
             <TableRow key={user.id}>
-              <TableCell className="font-medium">{user.name}</TableCell>
+              <TableCell className="font-medium">
+                <Link className="hover:underline" href={buildAdminUsersUserPath(user.id)}>
+                  {user.name}
+                </Link>
+              </TableCell>
               <TableCell>{user.email}</TableCell>
               <TableCell>
                 <RoleCell role={user.role} />
