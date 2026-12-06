@@ -2,17 +2,17 @@ import 'server-only';
 
 import { auth } from '@ta/auth/next';
 import { db, user } from '@ta/db';
-import { defaultTableSortOrder, tableSortOrder } from '@ta/ui/table';
+import { tableSortOrder } from '@ta/ui/table';
 import { asc, count, desc, ilike, or } from 'drizzle-orm';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import {
-  ADMIN_USERS_SORT_FIELDS,
   type AdminUsersListPathQuery,
   adminUsersPageCount,
   adminUsersPageSizeQueryParam,
   buildAdminUsersListPath,
+  DEFAULT_ADMIN_USERS_SORT,
   parseAdminUsersListSort,
   parseAdminUsersPage,
   parseAdminUsersSearchQuery,
@@ -73,7 +73,7 @@ export async function loadAdminUsersList(searchParams: {
   const page = parseAdminUsersPage(searchParams.page);
   const searchQuery = parseAdminUsersSearchQuery(searchParams.q);
   const listSort = parseAdminUsersListSort(searchParams);
-  const sortOrder = listSort?.order ?? defaultTableSortOrder;
+  const effectiveSort = listSort ?? DEFAULT_ADMIN_USERS_SORT;
 
   const query: AdminUsersListPathQuery = {
     page,
@@ -99,9 +99,7 @@ export async function loadAdminUsersList(searchParams: {
       .from(user)
       .where(where)
       .orderBy(
-        listSort?.sort === ADMIN_USERS_SORT_FIELDS.created && sortOrder === tableSortOrder.asc
-          ? asc(user.createdAt)
-          : desc(user.createdAt),
+        effectiveSort.order === tableSortOrder.asc ? asc(user.createdAt) : desc(user.createdAt),
       )
       .limit(pageSize)
       .offset(offset);
@@ -112,9 +110,8 @@ export async function loadAdminUsersList(searchParams: {
       query: {
         limit: pageSize,
         offset,
-        ...(listSort?.sort === ADMIN_USERS_SORT_FIELDS.created
-          ? { sortBy: 'createdAt' as const, sortDirection: sortOrder }
-          : {}),
+        sortBy: 'createdAt',
+        sortDirection: effectiveSort.order,
       },
       headers: await headers(),
     });

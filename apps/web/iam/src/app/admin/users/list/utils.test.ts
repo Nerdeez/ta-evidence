@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ADMIN_USERS_SORT_FIELDS,
   adminUsersPageCount,
+  adminUsersSortColumnLink,
   buildAdminUsersListPath,
   getAdminUsersPageSize,
   parseAdminUsersListSort,
@@ -151,5 +152,25 @@ describe('buildAdminUsersListPath', () => {
     expect(
       buildAdminUsersListPath({ page: 2, pageSize: 1, q: 'a', sort: 'created', order: 'asc' }),
     ).toBe('/admin/users?q=a&sort=created&order=asc&pageSize=1&page=2');
+  });
+});
+
+describe('adminUsersSortColumnLink', () => {
+  const created = ADMIN_USERS_SORT_FIELDS.created;
+
+  it('treats created desc as the active default when no sort is set', () => {
+    expect(adminUsersSortColumnLink({ page: 3, q: 'a' }, created)).toEqual({
+      href: '/admin/users?q=a&sort=created&order=asc',
+      nextOrder: 'asc',
+      order: 'desc',
+    });
+  });
+
+  it('toggles the active order and resets page', () => {
+    expect(adminUsersSortColumnLink({ page: 2, sort: created, order: 'asc' }, created)).toEqual({
+      href: '/admin/users?sort=created&order=desc',
+      nextOrder: 'desc',
+      order: 'asc',
+    });
   });
 });

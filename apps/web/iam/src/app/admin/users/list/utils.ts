@@ -15,7 +15,8 @@ export const ADMIN_USERS_SORT_FIELDS = {
   created: 'created',
 } as const;
 
-export type AdminUsersSortField = (typeof ADMIN_USERS_SORT_FIELDS)[keyof typeof ADMIN_USERS_SORT_FIELDS];
+export type AdminUsersSortField =
+  (typeof ADMIN_USERS_SORT_FIELDS)[keyof typeof ADMIN_USERS_SORT_FIELDS];
 
 export const ADMIN_USERS_CREATED_SORT = ADMIN_USERS_SORT_FIELDS.created;
 
@@ -28,6 +29,12 @@ export function isAdminUsersSortField(value: string): value is AdminUsersSortFie
 export type AdminUsersSort = {
   sort: AdminUsersSortField;
   order: TableSortOrder;
+};
+
+/** Order applied when the URL has no `sort` param. */
+export const DEFAULT_ADMIN_USERS_SORT: AdminUsersSort = {
+  sort: ADMIN_USERS_SORT_FIELDS.created,
+  order: defaultTableSortOrder,
 };
 
 export type AdminUsersListPathQuery = {
@@ -174,9 +181,13 @@ export function adminUsersSortColumnLink(
   sortField: AdminUsersSortField,
 ): AdminUsersSortColumnLinkState {
   const pathQuery = adminUsersListQueryWithoutPage(query);
-  const isActive = query.sort === sortField;
-  const activeOrder = isActive ? (query.order ?? defaultTableSortOrder) : defaultTableSortOrder;
-  const nextOrder = toggleTableSortOrder(activeOrder);
+  const activeSort =
+    query.sort !== undefined
+      ? { sort: query.sort, order: query.order ?? defaultTableSortOrder }
+      : DEFAULT_ADMIN_USERS_SORT;
+  const isActive = activeSort.sort === sortField;
+  const activeOrder = isActive ? activeSort.order : defaultTableSortOrder;
+  const nextOrder = isActive ? toggleTableSortOrder(activeOrder) : defaultTableSortOrder;
   return {
     href: buildAdminUsersListPath({ ...pathQuery, sort: sortField, order: nextOrder }),
     nextOrder,

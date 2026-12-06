@@ -104,8 +104,8 @@ test.describe('users', () => {
 
       async function rowCreatedAtIso(page: Page): Promise<string[]> {
         return page
-          .locator('tbody tr[data-created-at]')
-          .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-created-at') ?? ''));
+          .locator('tbody time[datetime]')
+          .evaluateAll((times) => times.map((time) => time.getAttribute('datetime') ?? ''));
       }
 
       test('orders by created and keeps sort across pages', async ({ page }) => {

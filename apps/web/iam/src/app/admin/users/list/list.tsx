@@ -82,7 +82,9 @@ export function AdminUsersList({ users, query }: AdminUsersListProps) {
                   createdColumnSort.order,
                   createdColumnSort.nextOrder,
                 )}
-                {...(createdColumnSort.order !== undefined ? { order: createdColumnSort.order } : {})}
+                {...(createdColumnSort.order !== undefined
+                  ? { order: createdColumnSort.order }
+                  : {})}
               >
                 Created
               </TableSortHeaderLink>
@@ -91,7 +93,7 @@ export function AdminUsersList({ users, query }: AdminUsersListProps) {
         </TableHeader>
         <TableBody>
           {users.map((user) => (
-            <TableRow data-created-at={user.createdAt.toISOString()} key={user.id}>
+            <TableRow key={user.id}>
               <TableCell className="font-medium">{user.name}</TableCell>
               <TableCell>{user.email}</TableCell>
               <TableCell>
@@ -101,7 +103,9 @@ export function AdminUsersList({ users, query }: AdminUsersListProps) {
                 <VerifiedBadge verified={user.emailVerified} />
               </TableCell>
               <TableCell className="text-muted-foreground tabular-nums">
-                {formatAdminUserDate(user.createdAt)}
+                <time dateTime={user.createdAt.toISOString()}>
+                  {formatAdminUserDate(user.createdAt)}
+                </time>
               </TableCell>
             </TableRow>
           ))}

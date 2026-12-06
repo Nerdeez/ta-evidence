@@ -1,5 +1,7 @@
+import { mergeProps } from '@base-ui/react/merge-props';
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import { cloneElement, isValidElement } from 'react';
 
 import { cn } from '#utils';
 
@@ -67,6 +69,8 @@ export type TableSortHeaderLinkProps = {
   /** Extra description for screen readers (sort direction, toggle hint). */
   screenReaderHint?: string;
   className?: string;
+  /** Router link element (e.g. `next/link`) to render instead of a plain `<a>`. */
+  render?: ReactElement;
 } & Omit<ComponentProps<'a'>, 'children' | 'href' | 'className'>;
 
 /**
@@ -79,20 +83,33 @@ export function TableSortHeaderLink({
   order,
   screenReaderHint,
   className,
+  render,
   ...anchorProps
 }: TableSortHeaderLinkProps) {
-  return (
-    <a
-      className={cn(
-        'inline-flex items-center gap-1 font-medium text-foreground hover:underline',
-        className,
-      )}
-      href={href}
-      {...anchorProps}
-    >
+  const linkProps: ComponentProps<'a'> = {
+    ...anchorProps,
+    href,
+    className: cn(
+      'inline-flex items-center gap-1 font-medium text-foreground hover:underline',
+      className,
+    ),
+  };
+
+  const content = (
+    <>
       {children}
       <TableSortOrderIndicator {...(order !== undefined ? { order } : {})} />
       {screenReaderHint ? <span className="sr-only">{screenReaderHint}</span> : null}
-    </a>
+    </>
   );
+
+  if (render && isValidElement(render)) {
+    return cloneElement(
+      render,
+      mergeProps(linkProps, render.props as Record<string, unknown>),
+      content,
+    );
+  }
+
+  return <a {...linkProps}>{content}</a>;
 }
