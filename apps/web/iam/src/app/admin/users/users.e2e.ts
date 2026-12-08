@@ -189,6 +189,44 @@ test.describe('users', () => {
         await expect(page.getByRole('heading', { name: 'User not found', level: 1 })).toBeVisible();
         await expect(page.getByRole('link', { name: 'Back to users' })).toBeVisible();
       });
+
+      test.describe('roles', () => {
+        const targetUser = createTestUser();
+
+        test('grants data manager role to another user', async ({ page }) => {
+          await adminUser;
+          const target = await targetUser;
+
+          await page.goto(`/admin/users/${target.id}`);
+          await expect(page.getByRole('heading', { name: 'Permissions', level: 2 })).toBeVisible();
+
+          const dataManager = page.getByRole('checkbox', { name: 'Data manager' });
+          await expect(dataManager).not.toBeChecked();
+          await dataManager.check();
+          await page.getByRole('button', { name: 'Save roles' }).click();
+
+          await expect(page.getByText('user, dataManager')).toBeVisible();
+
+          await page.goto('/admin/users?pageSize=50');
+          const row = page.locator('tbody tr').filter({ hasText: target.email });
+          await expect(row).toHaveCount(1);
+          await expect(row.getByText(/dataManager/)).toBeVisible();
+        });
+
+        test('blocks removing own admin role', async ({ page }) => {
+          const admin = await adminUser;
+
+          await page.goto(`/admin/users/${admin.id}`);
+          const adminRole = page.getByRole('checkbox', { name: 'Admin' });
+          await expect(adminRole).toBeChecked();
+          await adminRole.uncheck();
+          await page.getByRole('button', { name: 'Save roles' }).click();
+
+          await expect(
+            page.getByText('You cannot remove your own admin role.', { exact: true }),
+          ).toBeVisible();
+        });
+      });
     });
 
     test.describe('pagination', () => {

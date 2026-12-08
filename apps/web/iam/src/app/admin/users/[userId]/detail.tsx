@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { buildAdminUsersListPath, formatAdminUserDate } from '../list/utils';
 import type { AdminUserRow } from '../row';
+import { AdminUserRolesForm, formatRolesDisplay, optionalRoleSelection } from './roles';
 
 export type AdminUserDetailProps = {
   user: AdminUserRow;
@@ -18,6 +19,7 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
 }
 
 export function AdminUserDetail({ user }: AdminUserDetailProps) {
+  const roleSelection = optionalRoleSelection(user.role);
   return (
     <main className="mx-auto max-w-7xl flex-1 px-6 py-10">
       <p className="mb-6">
@@ -36,8 +38,8 @@ export function AdminUserDetail({ user }: AdminUserDetailProps) {
         <DetailRow label="User id">
           <span className="font-mono text-xs break-all">{user.id}</span>
         </DetailRow>
-        <DetailRow label="Role">
-          <span className="font-mono text-sm">{user.role?.trim() || 'user'}</span>
+        <DetailRow label="Roles">
+          <span className="font-mono text-sm">{formatRolesDisplay(user.role)}</span>
         </DetailRow>
         <DetailRow label="Email verified">
           {user.emailVerified ? (
@@ -54,6 +56,23 @@ export function AdminUserDetail({ user }: AdminUserDetailProps) {
           </time>
         </DetailRow>
       </dl>
+
+      <section className="mt-10 max-w-2xl space-y-4" aria-labelledby="admin-user-roles-heading">
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight" id="admin-user-roles-heading">
+            Permissions
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Every account includes the base <span className="font-mono">user</span> role. Grant
+            optional roles below.
+          </p>
+        </div>
+        <AdminUserRolesForm
+          initialAdmin={roleSelection.admin}
+          initialDataManager={roleSelection.dataManager}
+          userId={user.id}
+        />
+      </section>
     </main>
   );
 }

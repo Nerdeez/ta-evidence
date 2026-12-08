@@ -73,7 +73,7 @@ The Better Auth **admin** plugin is enabled in `createAuthOptions()`. Access con
 
 - **`user`** — default at signup (`defaultRole: "user"`).
 - **`admin`** — IAM user management (list users, set roles, impersonate, etc.).
-- **`dataPortal`** — `q10` permissions for the future data portal app (declared but not enforced in IAM yet).
+- **`dataManager`** — `q10` permissions for the future data app (declared but not enforced in IAM yet).
 
 Promote the first admin after migrate:
 
