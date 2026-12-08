@@ -28,7 +28,6 @@ describe('optionalRoleSelection', () => {
       dataManager: true,
     });
   });
-
 });
 
 describe('buildRolesPayload', () => {
@@ -46,7 +45,6 @@ describe('formatRolesDisplay', () => {
   it('joins roles for display', () => {
     expect(formatRolesDisplay('user,admin')).toBe('user, admin');
   });
-
 });
 
 describe('validateRoleChange', () => {

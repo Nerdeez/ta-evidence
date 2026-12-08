@@ -18,7 +18,7 @@ export type AuthPermissions = {
 
 export const ac = createAccessControl(statement);
 
-/** Default signup role — no admin or data-portal access. */
+/** Default signup role — no admin or data-manager access. */
 export const userRole = ac.newRole({
   ...userAc.statements,
 });

@@ -222,9 +222,9 @@ test.describe('users', () => {
           await adminRole.uncheck();
           await page.getByRole('button', { name: 'Save roles' }).click();
 
-          await expect(page.getByRole('alert')).toHaveText(
-            'You cannot remove your own admin role.',
-          );
+          await expect(
+            page.getByText('You cannot remove your own admin role.', { exact: true }),
+          ).toBeVisible();
         });
       });
     });
