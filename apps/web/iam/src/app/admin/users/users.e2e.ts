@@ -5,9 +5,11 @@
 import { randomUUID } from 'node:crypto';
 
 import { expect, type Page, test } from '@playwright/test';
-import { beforeEachSignIn, createTestUser } from '@ta/auth/testing';
-import { db, user } from '@ta/db';
+import { beforeEachSignIn, createTestUser, signInTestUser } from '@ta/auth/testing';
+import { apikey, db, user } from '@ta/db';
 import { eq } from 'drizzle-orm';
+
+import { createKeyViaForm } from '@/test';
 
 test.describe('users', () => {
   test('redirects unauthenticated visitors to login', async ({ page }) => {
@@ -225,6 +227,44 @@ test.describe('users', () => {
           await expect(
             page.getByText('You cannot remove your own admin role.', { exact: true }),
           ).toBeVisible();
+        });
+      });
+
+      test.describe('impersonation', () => {
+        const regularUser = createTestUser();
+        const otherAdminUser = createTestUser({ role: 'admin' });
+
+        test('shows the impersonated user API keys on the dashboard', async ({ page }) => {
+          const regular = await regularUser;
+          const admin = await adminUser;
+          const keyName = `Impersonate ${randomUUID().slice(0, 8)}`;
+
+          await db.delete(apikey).where(eq(apikey.referenceId, regular.id));
+
+          await signInTestUser(page, { email: regular.email, password: regular.password });
+          await page.goto('/dashboard');
+          await createKeyViaForm(page, keyName);
+
+          await signInTestUser(page, { email: admin.email, password: admin.password });
+          await page.goto(`/admin/users/${regular.id}`);
+          await page.getByRole('button', { name: 'Impersonate user' }).click();
+
+          await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
+          await expect(
+            page.getByRole('button', { name: `View details for ${keyName}` }),
+          ).toBeVisible();
+        });
+
+        test('does not offer impersonation for admin accounts', async ({ page }) => {
+          await adminUser;
+          const target = await otherAdminUser;
+
+          await page.goto(`/admin/users/${target.id}`);
+
+          await expect(page.getByRole('button', { name: 'Impersonate user' })).toHaveCount(0);
+          await expect(
+            page.getByRole('heading', { name: 'Impersonation', level: 2 }),
+          ).not.toBeVisible();
         });
       });
     });
