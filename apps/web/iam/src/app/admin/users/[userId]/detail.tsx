@@ -3,10 +3,12 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { buildAdminUsersListPath, formatAdminUserDate } from '../list/utils';
 import type { AdminUserRow } from '../row';
+import { canImpersonateUser, ImpersonateUserForm } from './impersonate';
 import { AdminUserRolesForm, formatRolesDisplay, optionalRoleSelection } from './roles';
 
 export type AdminUserDetailProps = {
   user: AdminUserRow;
+  viewerId: string;
 };
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
@@ -18,8 +20,9 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
-export function AdminUserDetail({ user }: AdminUserDetailProps) {
+export function AdminUserDetail({ user, viewerId }: AdminUserDetailProps) {
   const roleSelection = optionalRoleSelection(user.role);
+  const showImpersonate = canImpersonateUser(viewerId, user);
   return (
     <main className="mx-auto max-w-7xl flex-1 px-6 py-10">
       <p className="mb-6">
@@ -73,6 +76,27 @@ export function AdminUserDetail({ user }: AdminUserDetailProps) {
           userId={user.id}
         />
       </section>
+
+      {showImpersonate ? (
+        <section
+          className="mt-10 max-w-2xl space-y-4"
+          aria-labelledby="admin-user-impersonate-heading"
+        >
+          <div>
+            <h2
+              className="text-lg font-semibold tracking-tight"
+              id="admin-user-impersonate-heading"
+            >
+              Impersonation
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Open the dashboard and account pages as this user. Admin accounts cannot be
+              impersonated.
+            </p>
+          </div>
+          <ImpersonateUserForm userId={user.id} />
+        </section>
+      ) : null}
     </main>
   );
 }

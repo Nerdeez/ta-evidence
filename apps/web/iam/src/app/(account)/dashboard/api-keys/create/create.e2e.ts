@@ -2,34 +2,13 @@
  * E2e tests for the inline create API key form (active key limit).
  */
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { beforeEachSignIn } from '@ta/auth/testing';
 import { apikey, db } from '@ta/db';
 import { eq } from 'drizzle-orm';
 
+import { createKeyViaForm } from '@/test';
 import { activeApiKeyLimitMessage, formatApiKeyEnvLine, getMaxActiveApiKeys } from '../utils';
-
-async function dismissCreateSuccessDialog(page: Page) {
-  const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'Done' }).click();
-  await expect(dialog).not.toBeVisible();
-}
-
-async function createKeyViaForm(
-  page: Page,
-  name: string,
-  options?: { expectedNameRowCount?: number },
-) {
-  const expectedCount = options?.expectedNameRowCount ?? 1;
-  await page.locator('#api-key-create-name').fill(name);
-  await page.getByRole('button', { name: 'Create key' }).click();
-  await dismissCreateSuccessDialog(page);
-  await expect(page.getByRole('button', { name: `View details for ${name}` })).toHaveCount(
-    expectedCount,
-    { timeout: 15_000 },
-  );
-}
 
 test.describe('create API key form', () => {
   test.describe.configure({ mode: 'serial' });

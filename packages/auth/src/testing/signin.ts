@@ -3,6 +3,7 @@
  */
 import { expect, type Page, test } from '@playwright/test';
 
+import { getAuthBaseUrl } from '../better-auth/config.js';
 import { type CreateTestUserOptions, createTestUser } from './user.js';
 
 const SIGN_IN_EMAIL_PATH = '/api/auth/sign-in/email';
@@ -20,11 +21,16 @@ export async function signInTestUser(
   page: Page,
   { email, password }: E2eSignInCredentials,
 ): Promise<void> {
+  // Better Auth CSRF checks require Origin when the context already has session cookies
+  // (e.g. switching users after `beforeEachSignIn`). Playwright's API client does not set it.
   const response = await page.request.post(SIGN_IN_EMAIL_PATH, {
     data: {
       email,
       password,
       callbackURL: '/dashboard',
+    },
+    headers: {
+      Origin: getAuthBaseUrl(),
     },
   });
 
