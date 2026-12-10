@@ -1,0 +1,8 @@
+@import "@ta/ui/tailwind.css";
+
+@source "../**/*.{ts,tsx}";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
