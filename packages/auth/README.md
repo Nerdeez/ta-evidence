@@ -37,6 +37,7 @@ Set these in the repository root `.env` (see `.env.example` as we add auth-relat
 | `BETTER_AUTH_SECRET` | Signing / encryption secret (≥ 32 chars, high entropy) |
 | `BETTER_AUTH_URL` | Public origin of `@ta/web-iam` (e.g. `http://localhost:3001`) |
 | `NEXT_PUBLIC_WEB_STRATEGIES_URL` | Public origin of `@ta/web-strategies`; included in Better Auth `trustedOrigins` (e.g. `http://localhost:3000`) |
+| `NEXT_PUBLIC_WEB_DATA_URL` | Public origin of `@ta/web-data`; included in Better Auth `trustedOrigins` (e.g. `http://localhost:3004`) |
 
 ## Generating auth tables in `@ta/db`
 
@@ -73,7 +74,7 @@ The Better Auth **admin** plugin is enabled in `createAuthOptions()`. Access con
 
 - **`user`** — default at signup (`defaultRole: "user"`).
 - **`admin`** — IAM user management (list users, set roles, impersonate, etc.).
-- **`dataManager`** — `q10` permissions for the future data app (declared but not enforced in IAM yet).
+- **`dataManager`** — `q10` permissions for `@ta/web-data` (enforced via `requireDataAppAccess` / `canAccessDataApp`).
 
 Promote the first admin after migrate:
 

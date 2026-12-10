@@ -1,9 +1,11 @@
 import {
   type AuthPermissions,
   type AuthUser,
+  canAccessDataApp,
   canPermission,
   getAuthBaseUrl,
   getServerSession,
+  getWebDataUrl,
 } from '@ta/auth/next';
 
 import { cn } from '#utils';
@@ -124,6 +126,7 @@ export async function Header({
   const session = await getServerSession();
   const user: AuthUser | null = session?.user ?? null;
   const showAdminUsersLink = Boolean(user && (await canPermission(adminUsersNavPermission)));
+  const showDataAppLink = Boolean(user && (await canAccessDataApp()));
 
   return (
     <>
@@ -140,6 +143,17 @@ export async function Header({
           </a>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            {showDataAppLink ? (
+              <a
+                href={getWebDataUrl()}
+                className={cn(
+                  buttonVariants({ variant: 'ghost', size: 'sm' }),
+                  'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                Data
+              </a>
+            ) : null}
             {showAdminUsersLink ? (
               <a
                 href={`${getAuthBaseUrl()}${ADMIN_USERS_PATH}`}

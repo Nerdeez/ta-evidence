@@ -28,10 +28,48 @@ export const adminRole = ac.newRole({
   ...adminAc.statements,
 });
 
-/** Q10 data workflows — enforced in a separate app in a later track. */
+/** Q10 data workflows — enforced in `@ta/web-data`. */
 export const dataManagerRole = ac.newRole({
   q10: ['list', 'read', 'upload', 'delete'],
 });
+
+const dataAppQ10Permission = { q10: ['list'] } satisfies AuthPermissions;
+const dataAppAdminPermission = { user: ['list'] } satisfies AuthPermissions;
+
+/** Whether the current verified session may use the data manager app (Q10 role or IAM admin). */
+export async function canAccessDataApp(): Promise<boolean> {
+  return (
+    (await canPermission(dataAppQ10Permission)) ||
+    (await canPermission(dataAppAdminPermission))
+  );
+}
+
+/**
+ * Requires a verified session and data-app access (data manager or admin).
+ * Defaults sign-in paths to `@ta/web-iam` so satellite apps can call this without extra options.
+ */
+export async function requireDataAppAccess(
+  options: RequireSessionOptions = {},
+): Promise<AuthSession> {
+  const { getAuthBaseUrl } = await import('./config.js');
+  const { requireSession } = await import('./session.js');
+  const base = getAuthBaseUrl();
+  const session = await requireSession({
+    loginPath: options.loginPath ?? `${base}/login`,
+    verifyEmailPath: options.verifyEmailPath ?? `${base}/verify-email`,
+    ...options,
+  });
+
+  if (
+    !(await userHasPermission(session.user.id, dataAppQ10Permission)) &&
+    !(await userHasPermission(session.user.id, dataAppAdminPermission))
+  ) {
+    const { forbidden } = await import('next/navigation');
+    forbidden();
+  }
+
+  return session;
+}
 
 export const authRoles = {
   user: userRole,
