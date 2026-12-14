@@ -33,7 +33,7 @@ A skill for invoking [open-code-review](https://github.com/alibaba/open-code-rev
 
 | Intent | Command |
 |--------|---------|
-| Branch / PR (committed only, vs `main`) | `pnpm code-review` or `pnpm exec dotenv -e .env -- ocr review --audience agent --from main --to HEAD` |
+| Branch / PR (committed only, vs `main`) | `pnpm code-review` or `pnpm exec dotenv -e .env.development -e .env -- ocr review --audience agent --from main --to HEAD` |
 | Working copy (staged, unstaged, untracked) | `pnpm code-review:workspace` or omit `--from` / `--to` |
 
 Bare `ocr review` is **workspace mode**; it does **not** default to branch-only. For PR-style reviews, always pass `--from main --to HEAD` (or the user’s base branch).
@@ -46,12 +46,12 @@ Analyze the review target (commits, branch, or changes) to extract concise busin
 
 ### Step 2: Run Code Review
 
-**Do not pre-check whether `ocr` is installed** — skip probes like `command -v ocr` or `ocr --version`. From the repo root, run reviews via `pnpm exec dotenv -e .env -- ocr …` (the CLI is a workspace devDependency; `pnpm code-review` loads `.env` for `OCR_LLM_*`). Only if the review fails with `command not found`, run `pnpm install` per Troubleshooting.
+**Do not pre-check whether `ocr` is installed** — skip probes like `command -v ocr` or `ocr --version`. From the repo root, run reviews via `pnpm exec dotenv -e .env.development -e .env -- ocr …` (the CLI is a workspace devDependency; `pnpm code-review` loads `.env.development` and `.env` for `OCR_LLM_*`). Only if the review fails with `command not found`, run `pnpm install` per Troubleshooting.
 
 Run the OCR command with appropriate flags. **Always pass business context via `--background`** when available:
 
 ```bash
-pnpm exec dotenv -e .env -- ocr review --audience agent --background "business context here" [user-args]
+pnpm exec dotenv -e .env.development -e .env -- ocr review --audience agent --background "business context here" [user-args]
 ```
 
 **Argument handling:**
@@ -70,10 +70,10 @@ pnpm exec dotenv -e .env -- ocr review --audience agent --background "business c
 
 | User says | Command to run |
 |-----------|---------------|
-| "review my branch" / "review this PR" | `pnpm code-review` or `pnpm exec dotenv -e .env -- ocr review --audience agent -b "context" --from main --to HEAD` |
-| "review my changes" / "review the working copy" | `pnpm code-review:workspace` or `pnpm exec dotenv -e .env -- ocr review --audience agent -b "context"` |
-| "review commit abc123" | `pnpm exec dotenv -e .env -- ocr review --audience agent -b "context" --commit abc123` |
-| "what would be reviewed?" (dry-run) | `pnpm exec dotenv -e .env -- ocr review --preview --from main --to HEAD` (branch) or without `--from`/`--to` (workspace) |
+| "review my branch" / "review this PR" | `pnpm code-review` or `pnpm exec dotenv -e .env.development -e .env -- ocr review --audience agent -b "context" --from main --to HEAD` |
+| "review my changes" / "review the working copy" | `pnpm code-review:workspace` or `pnpm exec dotenv -e .env.development -e .env -- ocr review --audience agent -b "context"` |
+| "review commit abc123" | `pnpm exec dotenv -e .env.development -e .env -- ocr review --audience agent -b "context" --commit abc123` |
+| "what would be reviewed?" (dry-run) | `pnpm exec dotenv -e .env.development -e .env -- ocr review --preview --from main --to HEAD` (branch) or without `--from`/`--to` (workspace) |
 
 **Output mode:**
 
@@ -180,7 +180,7 @@ Rule file format:
 To preview which rule applies to a file before reviewing:
 
 ```bash
-pnpm exec dotenv -e .env -- ocr rules check src/main/java/com/example/Foo.java
+pnpm exec dotenv -e .env.development -e .env -- ocr rules check src/main/java/com/example/Foo.java
 ```
 
 ## Advanced Review Options
@@ -238,7 +238,7 @@ Install workspace dependencies from the repo root:
 pnpm install
 ```
 
-Then run `pnpm exec dotenv -e .env -- ocr …` (or `pnpm code-review` for branch vs `main`, `pnpm code-review:workspace` for uncommitted files).
+Then run `pnpm exec dotenv -e .env.development -e .env -- ocr …` (or `pnpm code-review` for branch vs `main`, `pnpm code-review:workspace` for uncommitted files).
 
 **`unknown flag: --output`**
 

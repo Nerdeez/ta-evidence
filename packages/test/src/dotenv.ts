@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { loadRepoDotenv, requireMonorepoRoot } from '@ta/workspace';
 import { parse } from 'dotenv';
 
-/** Loads the repository root `.env` (does not override variables already in `process.env`). */
+/** Loads the repository root `.env*` stack (does not override variables already in `process.env`). */
 export function loadMonorepoDotenv(packageRoot: string): void {
   const repoRoot = requireMonorepoRoot(packageRoot);
   loadRepoDotenv(repoRoot);

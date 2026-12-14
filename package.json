@@ -12,13 +12,13 @@
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "db:setup": "pnpm db:up",
-    "db:migrate": "pnpm --filter @ta/db db:migrate",
-    "db:generate": "pnpm --filter @ta/db db:generate",
-    "db:studio": "pnpm --filter @ta/db db:studio",
-    "db:seed": "pnpm --filter @ta/db db:seed",
+    "db:migrate": "turbo run db:migrate --filter=@ta/db",
+    "db:generate": "turbo run db:generate --filter=@ta/db",
+    "db:studio": "turbo run db:studio --filter=@ta/db",
+    "db:seed": "turbo run db:seed --filter=@ta/db",
     "setup-browsers": "pnpm --filter @ta/test run setup-browsers",
-    "code-review": "dotenv -e .env -- ocr review --audience agent --from main --to HEAD",
-    "code-review:workspace": "dotenv -e .env -- ocr review --audience agent"
+    "code-review": "dotenv -e .env.development -e .env -- ocr review --audience agent --from main --to HEAD",
+    "code-review:workspace": "dotenv -e .env.development -e .env -- ocr review --audience agent"
   },
   "devDependencies": {
     "@alibaba-group/open-code-review": "1.13.1",

@@ -5,7 +5,7 @@ node_modules
 .pnp
 .pnp.js
 
-# Local env files
+# Secrets and private overrides (shared dev defaults are in `.env.development`)
 .env
 .env.local
 .env.development.local
