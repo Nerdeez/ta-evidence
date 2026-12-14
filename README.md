@@ -67,8 +67,10 @@ Install dependencies:
 
 ```sh
 pnpm install
-cp .env.example .env
+cp .env.example .env   # secrets only — shared dev defaults are in `.env.development`
 ```
+
+Add `BETTER_AUTH_SECRET` to `.env` (see `.env.example`; generate with `openssl rand -base64 32`). Optional: `OCR_LLM_TOKEN` for `pnpm code-review`.
 
 Local PostgreSQL for development (Docker, port 15432):
 

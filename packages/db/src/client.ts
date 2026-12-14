@@ -26,7 +26,9 @@ function getDatabaseUrl(): string {
   loadRepoDotenvIfNeeded();
   const databaseUrl = process.env['DATABASE_URL'];
   if (!databaseUrl) {
-    throw new Error('DATABASE_URL is not set. Copy .env.example to .env at the repository root.');
+    throw new Error(
+      'DATABASE_URL is not set. See `.env.development` at the repository root (or override in `.env`).',
+    );
   }
   return databaseUrl;
 }

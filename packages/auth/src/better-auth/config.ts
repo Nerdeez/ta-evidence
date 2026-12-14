@@ -11,7 +11,7 @@ const nonRuntimeAuthSecret = 'build-time-placeholder-not-used-at-runtime-32';
 
 let repoDotenvLoaded = false;
 
-/** Root `.env` for local dev when Better Auth reads secrets outside Next's config phase (e.g. Turbopack). */
+/** Root `.env*` for local dev when Better Auth reads env outside Next's config phase (e.g. Turbopack). */
 function loadRepoDotenvIfNeeded(): void {
   if (repoDotenvLoaded) {
     return;
@@ -38,7 +38,9 @@ function requireEnv(name: string): string {
   ) {
     return nonRuntimeAuthSecret;
   }
-  throw new Error(`${name} is not set. See .env.example at the repository root.`);
+  throw new Error(
+    `${name} is not set. Add it to \`.env\` at the repository root (see \`.env.example\`).`,
+  );
 }
 
 /** Public origin of `@ta/web-iam` (Better Auth handler at `/api/auth/*`). */

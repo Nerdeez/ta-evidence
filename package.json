@@ -17,8 +17,8 @@
     "db:studio": "pnpm --filter @ta/db db:studio",
     "db:seed": "pnpm --filter @ta/db db:seed",
     "setup-browsers": "pnpm --filter @ta/test run setup-browsers",
-    "code-review": "dotenv -e .env -- ocr review --audience agent --from main --to HEAD",
-    "code-review:workspace": "dotenv -e .env -- ocr review --audience agent"
+    "code-review": "dotenv -e .env.development -e .env -- ocr review --audience agent --from main --to HEAD",
+    "code-review:workspace": "dotenv -e .env.development -e .env -- ocr review --audience agent"
   },
   "devDependencies": {
     "@alibaba-group/open-code-review": "1.13.1",

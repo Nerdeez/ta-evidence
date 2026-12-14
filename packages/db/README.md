@@ -67,7 +67,7 @@ From the repository root:
 
 ```bash
 pnpm install
-cp .env.example .env
+cp .env.example .env   # secrets; `DATABASE_URL` defaults live in `.env.development`
 ```
 
 ### Local database (Docker)
@@ -81,7 +81,7 @@ pnpm db:down    # stop Postgres (data kept in Docker volume)
 pnpm db:reset   # wipe volume and start fresh Postgres
 ```
 
-`DATABASE_URL` in `.env` should match `compose.yaml` (see `.env.example`).
+`DATABASE_URL` in `.env.development` matches `compose.yaml`; override in `.env` or `.env.local` if needed.
 
 ### Migrations (Option 3)
 

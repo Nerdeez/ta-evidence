@@ -29,14 +29,14 @@ The **IAM web app** (`@ta/web-iam`) is the auth **server**: it mounts Better Aut
 
 ## Environment
 
-Set these in the repository root `.env` (see `.env.example` as we add auth-related vars):
+Shared local defaults live in committed **`.env.development`** at the repository root. Put secrets in gitignored **`.env`** (see `.env.example`).
 
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL (required by `@ta/db` and the Drizzle adapter) |
-| `BETTER_AUTH_SECRET` | Signing / encryption secret (≥ 32 chars, high entropy) |
-| `BETTER_AUTH_URL` | Public origin of `@ta/web-iam` (e.g. `http://localhost:3001`) |
-| `NEXT_PUBLIC_WEB_STRATEGIES_URL` | Public origin of `@ta/web-strategies`; included in Better Auth `trustedOrigins` (e.g. `http://localhost:3000`) |
+| Variable | File | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | `.env.development` | PostgreSQL (`@ta/db`, Drizzle adapter) |
+| `BETTER_AUTH_URL` | `.env.development` | Public origin of `@ta/web-iam` (e.g. `http://localhost:3001`) |
+| `NEXT_PUBLIC_WEB_STRATEGIES_URL` | `.env.development` | `@ta/web-strategies`; Better Auth `trustedOrigins` |
+| `BETTER_AUTH_SECRET` | `.env` | Signing / encryption secret (≥ 32 chars, high entropy) |
 
 ## Generating auth tables in `@ta/db`
 

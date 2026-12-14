@@ -23,8 +23,8 @@ export type CreateNodeVitestConfigOptions = {
  * Applies `vite-tsconfig-paths` so `tsconfig.json` `paths` (e.g. `@/*`) work at runtime without
  * duplicating `resolve.alias` in each app.
  *
- * Loading this module via `createNodeVitestConfig` loads the repository root `.env`
- * (same file as local dev; see `.env.example`).
+ * Loading this module via `createNodeVitestConfig` loads the repository root `.env*`
+ * (`.env.development`, `.env`, … — same layering as local dev).
  *
  * **Convention (per package)**
  * - `vitest.config.ts` at the package root calling `createNodeVitestConfig({ packageRoot })`
