@@ -1,10 +1,6 @@
 'use client';
 
-import { createAuthClient } from 'better-auth/react';
-import { KeyRound, LogOut } from 'lucide-react';
-import { useRouter } from 'next/navigation.js';
-import { useTransition } from 'react';
-import { Avatar, AvatarFallback } from '../avatar/avatar.js';
+import { Avatar, AvatarFallback } from '@ta/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,10 +9,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '../dropdown-menu/dropdown-menu.js';
-import { toast } from '../toast/toast.js';
-
-const authClient = createAuthClient();
+} from '@ta/ui/dropdown-menu';
+import { toast } from '@ta/ui/toast';
+import { createAuthClient } from 'better-auth/react';
+import { KeyRound, LogOut } from 'lucide-react';
+import { useRouter } from 'next/navigation.js';
+import { useMemo, useTransition } from 'react';
 
 const SIGN_OUT_ERROR_MESSAGE = 'Could not sign out. Please try again.';
 
@@ -29,24 +27,37 @@ function notifySignOutError() {
 }
 
 export type MenuProps = {
+  /** Public origin of `@ta/web-iam` (Better Auth). */
+  authBaseUrl: string;
   label: string;
   initials: string;
   email?: string | undefined;
-  /** Path to open after a successful sign-out. */
-  redirect?: string;
-  /** Path for the change-password menu item (web-iam). */
-  changePasswordPath?: string;
+  /** Absolute URL to open after a successful sign-out. */
+  redirect: string;
+  /** Absolute URL for the change-password menu item. */
+  changePasswordUrl: string;
 };
 
 export function Menu({
+  authBaseUrl,
   label,
   initials,
   email,
-  redirect = '/login',
-  changePasswordPath = '/change-password',
+  redirect,
+  changePasswordUrl,
 }: MenuProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const authClient = useMemo(() => createAuthClient({ baseURL: authBaseUrl }), [authBaseUrl]);
+
+  const goToChangePassword = () => {
+    const target = new URL(changePasswordUrl, window.location.origin);
+    if (target.origin === window.location.origin) {
+      router.push(`${target.pathname}${target.search}${target.hash}`);
+      return;
+    }
+    window.location.assign(target.toString());
+  };
 
   const handleSignOut = () => {
     if (isPending) return;
@@ -96,12 +107,7 @@ export function Menu({
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          disabled={isPending}
-          onClick={() => {
-            router.push(changePasswordPath);
-          }}
-        >
+        <DropdownMenuItem disabled={isPending} onClick={goToChangePassword}>
           <KeyRound className="size-4" aria-hidden />
           Change password
         </DropdownMenuItem>

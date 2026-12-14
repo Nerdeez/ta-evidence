@@ -5,10 +5,10 @@ import {
   getAuthBaseUrl,
   getServerSession,
 } from '@ta/auth/next';
+import { buttonVariants } from '@ta/ui/button';
+import { Toaster } from '@ta/ui/toast';
+import { cn } from '@ta/ui/utils';
 
-import { cn } from '#utils';
-import { buttonVariants } from '../button/button.js';
-import { Toaster } from '../toast/toast.js';
 import logoImport from './logo.svg';
 import { Menu } from './menu.js';
 
@@ -18,18 +18,15 @@ function logoUrl(value: typeof logoImport): string {
 
 const GITHUB_REPO_URL = 'https://github.com/Nerdeez/ta-evidence';
 
-const DEFAULT_SIGN_IN_PATH = '/login';
-const DEFAULT_SIGN_UP_PATH = '/signup';
-
 /** IAM admin user list path on `@ta/web-iam`; linked absolutely so it works from every app. */
 const ADMIN_USERS_PATH = '/admin/users';
 
 const adminUsersNavPermission = { user: ['list'] } satisfies AuthPermissions;
 
 export type HeaderProps = {
+  /** Overrides IAM defaults (e.g. tests). */
   signInPath?: string;
   signUpPath?: string;
-  /** Post sign-out navigation (defaults to `signInPath`). */
   signOutRedirect?: string;
 };
 
@@ -70,11 +67,13 @@ function GitHubIcon({ className }: { className?: string }) {
 
 function HeaderAuthActions({
   user,
+  authBaseUrl,
   signInPath,
   signUpPath,
   signOutRedirect,
 }: {
   user: AuthUser | null;
+  authBaseUrl: string;
   signInPath: string;
   signUpPath: string;
   signOutRedirect: string;
@@ -87,9 +86,11 @@ function HeaderAuthActions({
 
     return (
       <Menu
+        authBaseUrl={authBaseUrl}
         label={label}
         initials={initials}
         redirect={signOutRedirect}
+        changePasswordUrl={`${authBaseUrl}/change-password`}
         {...(email ? { email } : {})}
       />
     );
@@ -114,12 +115,11 @@ function HeaderAuthActions({
 }
 
 /** Site header (Next.js server component). Session comes from Better Auth on the request. */
-export async function Header({
-  signInPath = DEFAULT_SIGN_IN_PATH,
-  signUpPath = DEFAULT_SIGN_UP_PATH,
-  signOutRedirect,
-}: HeaderProps = {}) {
-  const afterSignOut = signOutRedirect ?? signInPath;
+export async function Header({ signInPath, signUpPath, signOutRedirect }: HeaderProps = {}) {
+  const authBase = getAuthBaseUrl();
+  const resolvedSignIn = signInPath ?? `${authBase}/login`;
+  const resolvedSignUp = signUpPath ?? `${authBase}/signup`;
+  const afterSignOut = signOutRedirect ?? resolvedSignIn;
 
   const session = await getServerSession();
   const user: AuthUser | null = session?.user ?? null;
@@ -142,7 +142,7 @@ export async function Header({
           <div className="flex items-center gap-2 sm:gap-3">
             {showAdminUsersLink ? (
               <a
-                href={`${getAuthBaseUrl()}${ADMIN_USERS_PATH}`}
+                href={`${authBase}${ADMIN_USERS_PATH}`}
                 className={cn(
                   buttonVariants({ variant: 'ghost', size: 'sm' }),
                   'text-muted-foreground hover:text-foreground',
@@ -153,8 +153,9 @@ export async function Header({
             ) : null}
             <HeaderAuthActions
               user={user}
-              signInPath={signInPath}
-              signUpPath={signUpPath}
+              authBaseUrl={authBase}
+              signInPath={resolvedSignIn}
+              signUpPath={resolvedSignUp}
               signOutRedirect={afterSignOut}
             />
             <a

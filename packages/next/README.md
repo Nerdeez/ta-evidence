@@ -6,7 +6,7 @@ Shared Next.js setup for TA Evidence web apps (`apps/web/*`).
 
 | API | Use |
 |-----|-----|
-| `createNextConfig` | Load repo-root `.env*` when present (local dev), then return your `NextConfig` |
+| `createNextConfig` | Load repo-root `.env*` when present (local dev); transpiles `@ta/ui` and `@ta/shell` |
 
 ## Usage
 

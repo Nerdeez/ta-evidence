@@ -18,7 +18,7 @@ function loadMonorepoEnv(): void {
   nextEnv.loadEnvConfig(repoRoot, dev);
 }
 
-const defaultTranspilePackages = ['@ta/ui'] as const;
+const defaultTranspilePackages = ['@ta/ui', '@ta/shell'] as const;
 
 let monorepoEnvLoaded = false;
 
