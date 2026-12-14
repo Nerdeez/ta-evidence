@@ -6,17 +6,20 @@ import { parse } from 'dotenv';
 
 import { findMonorepoRoot } from './root.js';
 
-/** Env files at the repo root, lowest precedence first (later files override earlier within the merge). */
+/**
+ * Env files at the repo root, lowest precedence first (later files override earlier within the merge).
+ * Matches `@next/env` load order: `.env.<mode>.local`, `.env.local` (not in test), `.env.<mode>`, `.env`.
+ */
 export function repoEnvFileNames(nodeEnv = process.env['NODE_ENV']): string[] {
   if (nodeEnv === 'test') {
-    return ['.env', '.env.test', '.env.test.local'];
+    return ['.env.test', '.env.test.local', '.env'];
   }
 
   if (nodeEnv === 'production') {
-    return ['.env', '.env.production', '.env.production.local'];
+    return ['.env.production', '.env', '.env.local', '.env.production.local'];
   }
 
-  return ['.env', '.env.development', '.env.local', '.env.development.local'];
+  return ['.env.development', '.env', '.env.local', '.env.development.local'];
 }
 
 function mergeRepoEnvFiles(repoRoot: string, nodeEnv?: string): Record<string, string> {

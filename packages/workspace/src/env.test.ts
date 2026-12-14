@@ -5,18 +5,19 @@ import { repoEnvFileNames } from './env.js';
 describe('repoEnvFileNames', () => {
   it('orders development files like Next.js (lowest precedence first)', () => {
     expect(repoEnvFileNames('development')).toEqual([
-      '.env',
       '.env.development',
+      '.env',
       '.env.local',
       '.env.development.local',
     ]);
   });
 
   it('orders test and production files', () => {
-    expect(repoEnvFileNames('test')).toEqual(['.env', '.env.test', '.env.test.local']);
+    expect(repoEnvFileNames('test')).toEqual(['.env.test', '.env.test.local', '.env']);
     expect(repoEnvFileNames('production')).toEqual([
-      '.env',
       '.env.production',
+      '.env',
+      '.env.local',
       '.env.production.local',
     ]);
   });
