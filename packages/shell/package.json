@@ -1,0 +1,39 @@
+{
+  "name": "@ta/shell",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./header": {
+      "types": "./dist/header/header.d.ts",
+      "import": "./dist/header/header.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc && cp src/header/logo.svg dist/header/logo.svg",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ta/auth": "workspace:*",
+    "@ta/ui": "workspace:*",
+    "better-auth": "catalog:",
+    "lucide-react": "catalog:"
+  },
+  "peerDependencies": {
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@ta/tsconfig": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:"
+  }
+}

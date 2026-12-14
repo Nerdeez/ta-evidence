@@ -4,4 +4,4 @@ Shared React UI for TA Evidence web apps.
 
 ## Consumers
 
-Apps must install peer dependencies (`react`, `react-dom`, `next`, `@ta/auth`) at the app level. In this monorepo, `pnpm install` at the repo root satisfies them for local `@ta/ui` builds and tests.
+Apps must install peer dependencies (`react`, `react-dom`, `next`) at the app level. Product chrome such as the site header lives in `@ta/shell`, not here.

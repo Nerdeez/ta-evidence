@@ -47,6 +47,7 @@ Open documentation and client examples will grow alongside each API. All API cod
 | `packages/db` (`@ta/db`) | Database schema, migrations, and client |
 | `packages/mocks` (`@ta/mocks`) | Fixture market data for dev and E2E |
 | `packages/ui` (`@ta/ui`) | Shared UI components, design tokens, and Tailwind entry (`@ta/ui/tailwind.css`) |
+| `packages/shell` (`@ta/shell`) | Shared app chrome (site header, account menu) for web apps |
 | `packages/tsconfig` (`@ta/tsconfig`) | Shared TypeScript configuration |
 
 Deployable apps live under `apps/web` (Next.js) and `apps/api` (Fastify):
