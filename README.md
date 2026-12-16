@@ -73,15 +73,17 @@ cp .env.example .env   # secrets only — shared dev defaults are in `.env.devel
 
 Add `BETTER_AUTH_SECRET` to `.env` (see `.env.example`; generate with `openssl rand -base64 32`). Optional: `OCR_LLM_TOKEN` for `pnpm code-review`.
 
-Local PostgreSQL for development (Docker, port 15432):
+Run local development (Docker Postgres on port **15432**, migrations, seed, all apps):
 
 ```sh
-pnpm db:setup   # start Postgres (run db:migrate after db:generate)
+pnpm dev
 ```
 
-See [`packages/db/README.md`](packages/db/README.md) for schema and migration workflows.
+Ctrl+C stops apps and runs `docker compose down -v` (fresh DB on the next `pnpm dev`). See [`docs/architecture/domain.md`](docs/architecture/domain.md) for hostnames and lifecycle.
 
-Local dev ports (fixed in each app’s `package.json` or `src/main.ts`):
+Schema workflows: [`packages/db/README.md`](packages/db/README.md). Apps-only without Docker: `pnpm dev:apps`.
+
+Interim URLs use fixed ports until the gateway ships:
 
 | App | Port |
 | --- | --- |
@@ -89,12 +91,6 @@ Local dev ports (fixed in each app’s `package.json` or `src/main.ts`):
 | `@ta/web-iam` | 3001 |
 | `@ta/api-strategies` | 3002 |
 | `@ta/api-ticker` | 3003 |
-
-Run all apps in development:
-
-```sh
-pnpm dev
-```
 
 Build everything:
 

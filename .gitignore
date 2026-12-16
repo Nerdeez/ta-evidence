@@ -29,6 +29,9 @@ blob-report
 # Turbo
 .turbo
 
+# Local dev orchestrator (scripts/dev.ts)
+.cache/
+
 # Vercel
 .vercel
 

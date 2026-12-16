@@ -98,12 +98,18 @@ importers:
       '@biomejs/biome':
         specifier: 2.5.6
         version: 2.5.6
+      '@ta/workspace':
+        specifier: workspace:*
+        version: link:packages/workspace
       dotenv-cli:
         specifier: 11.0.0
         version: 11.0.0
       node:
         specifier: runtime:24.18.0
         version: runtime:24.18.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.12
       turbo:
         specifier: 2.10.7
         version: 2.10.7

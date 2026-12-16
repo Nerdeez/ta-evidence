@@ -75,11 +75,16 @@ cp .env.example .env   # secrets; `DATABASE_URL` defaults live in `.env.developm
 Local development uses PostgreSQL in Docker (`compose.yaml` at the repo root). The container listens on **port 15432** so it does not clash with `cloud-sql-proxy` on 5432 or other local Postgres instances.
 
 ```bash
-pnpm db:up      # start Postgres and wait until healthy
-pnpm db:setup   # alias for db:up (run db:migrate after db:generate)
-pnpm db:down    # stop Postgres (data kept in Docker volume)
-pnpm db:reset   # wipe volume and start fresh Postgres
+pnpm dev          # start Postgres, migrate, seed, then apps; teardown removes volume on exit
+pnpm db:prepare   # up + migrate + seed (CI/E2E parity with dev startup)
+pnpm db:teardown  # docker compose down -v
+pnpm db:up        # start Postgres and wait until healthy
+pnpm db:setup     # alias for db:up (schema authors without full dev)
+pnpm db:down      # stop Postgres (data kept in Docker volume)
+pnpm db:reset     # wipe volume and start fresh Postgres
 ```
+
+`pnpm dev` always destroys the dev volume when it exits so the next session runs migrate + seed again.
 
 `DATABASE_URL` in `.env.development` matches `compose.yaml`; override in `.env` or `.env.local` if needed.
 
