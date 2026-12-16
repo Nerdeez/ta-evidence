@@ -1,12 +1,12 @@
 import { type ChildProcess, spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, unlinkSync, writeSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { requireMonorepoRoot } from '@ta/workspace';
 import { dbPrepare } from './db-prepare.js';
 import { dbTeardown } from './db-teardown.js';
-import { runSync } from './utils.js';
+import { orchestratorProcessEnv, runSync } from './utils.js';
 
 const LOCK_RELATIVE = '.cache/dev-orchestrator.lock';
 const SHUTDOWN_GRACE_MS = 8_000;
@@ -19,9 +19,15 @@ type LockFile = {
 let appChild: ChildProcess | undefined;
 let repoRoot = '';
 let shuttingDown = false;
+let lockAcquired = false;
+let databasePrepared = false;
 
 function lockPath(): string {
   return resolve(repoRoot, LOCK_RELATIVE);
+}
+
+function isNodeError(error: unknown): error is NodeJS.ErrnoException {
+  return error instanceof Error && 'code' in error;
 }
 
 function isProcessAlive(pid: number): boolean {
@@ -33,33 +39,86 @@ function isProcessAlive(pid: number): boolean {
   }
 }
 
+function writeLockFile(path: string): void {
+  const lock: LockFile = { pid: process.pid, startedAt: new Date().toISOString() };
+  const content = JSON.stringify(lock, null, 2);
+  const fd = openSync(path, 'wx');
+  try {
+    writeSync(fd, content, 'utf8');
+  } finally {
+    closeSync(fd);
+  }
+}
+
 function acquireLock(): void {
   mkdirSync(resolve(repoRoot, '.cache'), { recursive: true });
   const path = lockPath();
-  try {
-    const raw = readFileSync(path, 'utf8');
-    const existing = JSON.parse(raw) as LockFile;
-    if (isProcessAlive(existing.pid)) {
-      throw new Error(
-        `Another dev session appears to be running (pid ${existing.pid}). Stop it or remove ${LOCK_RELATIVE} if stale.`,
-      );
-    }
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('Another dev session')) {
-      throw error;
-    }
-    // Missing or invalid lock — continue.
-  }
 
-  const lock: LockFile = { pid: process.pid, startedAt: new Date().toISOString() };
-  writeFileSync(path, JSON.stringify(lock, null, 2), 'utf8');
+  const claimExclusive = (): void => {
+    try {
+      writeLockFile(path);
+      lockAcquired = true;
+    } catch (error) {
+      if (!isNodeError(error) || error.code !== 'EEXIST') {
+        throw error;
+      }
+
+      let existing: LockFile;
+      try {
+        existing = JSON.parse(readFileSync(path, 'utf8')) as LockFile;
+      } catch {
+        throw new Error(
+          `Invalid dev lock at ${LOCK_RELATIVE}. Stop other dev sessions or remove the file if no \`pnpm dev\` is running.`,
+        );
+      }
+
+      if (isProcessAlive(existing.pid)) {
+        throw new Error(
+          `Another dev session appears to be running (pid ${existing.pid}). Stop it or remove ${LOCK_RELATIVE} if stale.`,
+        );
+      }
+
+      try {
+        unlinkSync(path);
+      } catch {
+        throw new Error(
+          `Could not clear stale dev lock at ${LOCK_RELATIVE}. Remove it manually and retry.`,
+        );
+      }
+
+      try {
+        writeLockFile(path);
+        lockAcquired = true;
+      } catch (retryError) {
+        if (isNodeError(retryError) && retryError.code === 'EEXIST') {
+          throw new Error(
+            `Another dev session started concurrently. Stop the other session or retry in a moment.`,
+          );
+        }
+        throw retryError;
+      }
+    }
+  };
+
+  claimExclusive();
 }
 
 function releaseLock(): void {
+  if (!lockAcquired) {
+    return;
+  }
+
   try {
+    const raw = readFileSync(lockPath(), 'utf8');
+    const existing = JSON.parse(raw) as LockFile;
+    if (existing.pid !== process.pid) {
+      return;
+    }
     unlinkSync(lockPath());
   } catch {
-    // Ignore missing lock.
+    // Missing or unreadable lock — nothing to release.
+  } finally {
+    lockAcquired = false;
   }
 }
 
@@ -108,9 +167,17 @@ async function shutdown(exitCode: number): Promise<void> {
     appChild = undefined;
   }
 
-  dbTeardown(repoRoot);
+  let finalCode = exitCode;
+  if (databasePrepared) {
+    const teardownCode = dbTeardown(repoRoot);
+    if (exitCode === 0 && teardownCode !== 0) {
+      console.error(`[dev] Teardown exited with code ${teardownCode}`);
+      finalCode = teardownCode;
+    }
+  }
+
   releaseLock();
-  process.exit(exitCode);
+  process.exit(finalCode);
 }
 
 async function main(): Promise<void> {
@@ -122,13 +189,15 @@ async function main(): Promise<void> {
     releaseLock();
     process.exit(prepareCode);
   }
+  databasePrepared = true;
 
   console.log('[dev] Starting apps (turbo run dev)…');
 
+  const orchestratorEnv = orchestratorProcessEnv();
   appChild = spawn('pnpm', ['exec', 'turbo', 'run', 'dev'], {
     cwd: repoRoot,
     stdio: 'inherit',
-    env: process.env,
+    env: orchestratorEnv,
     shell: false,
     detached: process.platform !== 'win32',
   });
@@ -141,6 +210,14 @@ async function main(): Promise<void> {
     void shutdown(exitCode);
   });
 
+  appChild.on('error', (error) => {
+    if (shuttingDown) {
+      return;
+    }
+    console.error('[dev] Failed to start apps:', error.message);
+    void shutdown(1);
+  });
+
   process.on('SIGINT', () => {
     void shutdown(130);
   });
@@ -151,8 +228,12 @@ async function main(): Promise<void> {
 
 main().catch((error) => {
   console.error(error instanceof Error ? error.message : error);
-  if (repoRoot) {
-    releaseLock();
+  if (repoRoot && databasePrepared && !shuttingDown) {
+    const teardownCode = dbTeardown(repoRoot);
+    if (teardownCode !== 0) {
+      console.error(`[dev] Teardown exited with code ${teardownCode}`);
+    }
   }
+  releaseLock();
   process.exit(1);
 });

@@ -4,6 +4,18 @@ import { fileURLToPath } from 'node:url';
 
 import { requireMonorepoRoot } from '@ta/workspace';
 
+/** Matches `compose.yaml` postgres service and root `.env.development` defaults. */
+export const LOCAL_COMPOSE_DATABASE_URL =
+  'postgresql://ta_evidence:ta_evidence@localhost:15432/ta_evidence';
+
+/** Env for migrate/seed/apps during `pnpm dev` so `.env.local` cannot redirect to another DB. */
+export function orchestratorProcessEnv(): NodeJS.ProcessEnv {
+  return {
+    ...process.env,
+    DATABASE_URL: LOCAL_COMPOSE_DATABASE_URL,
+  };
+}
+
 export type RunResult = {
   status: number | null;
   signal: NodeJS.Signals | null;
@@ -11,11 +23,16 @@ export type RunResult = {
 };
 
 /** Runs a command synchronously; inherits stdio. Returns exit status (1 if signal/error). */
-export function runSync(command: string, args: string[], cwd: string): RunResult {
+export function runSync(
+  command: string,
+  args: string[],
+  cwd: string,
+  env: NodeJS.ProcessEnv = process.env,
+): RunResult {
   const result = spawnSync(command, args, {
     cwd,
     stdio: 'inherit',
-    env: process.env,
+    env,
     shell: false,
   });
   if (result.error) {
