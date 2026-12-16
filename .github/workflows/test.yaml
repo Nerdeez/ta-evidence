@@ -29,4 +29,5 @@ jobs:
           BETTER_AUTH_SECRET: ci-test-only-placeholder-not-used-at-runtime-32
           BETTER_AUTH_URL: http://localhost:3001
           NEXT_PUBLIC_WEB_STRATEGIES_URL: http://localhost:3000
+          NEXT_PUBLIC_WEB_DATA_URL: http://localhost:3004
         run: pnpm turbo run test --affected

@@ -58,6 +58,13 @@ export function getWebStrategiesOrigin(): string {
   );
 }
 
+/** Public origin of `@ta/web-data` (data manager dashboard). */
+export function getWebDataUrl(): string {
+  loadRepoDotenvIfNeeded();
+  const url = process.env['NEXT_PUBLIC_WEB_DATA_URL'] ?? 'http://localhost:3004';
+  return url.replace(/\/$/, '');
+}
+
 /** Shared Better Auth options (API keys, Drizzle, email/password). */
 export function createAuthOptions() {
   const secret = requireEnv('BETTER_AUTH_SECRET');
@@ -90,7 +97,7 @@ export function createAuthOptions() {
         console.log(`[better-auth] Reset password requested for ${user.email}`);
       },
     },
-    trustedOrigins: [getWebStrategiesOrigin(), getAuthBaseUrl()],
+    trustedOrigins: [getWebStrategiesOrigin(), getWebDataUrl(), getAuthBaseUrl()],
     plugins: [
       // User-owned keys; default header `x-api-key`.
       apiKey(),
