@@ -151,6 +151,28 @@ Developers open **`https://ta-evidence.localhost`** (and sibling hosts), not bar
 
 **Interim:** Root `.env.development` may still use `http://localhost:PORT` until gateway rollout; migrating env to `https://*.ta-evidence.localhost` is the target state documented here.
 
+### Local dev lifecycle
+
+`pnpm dev` at the repository root runs the dev orchestrator (`scripts/dev.ts`):
+
+1. Start Postgres (`docker compose up -d --wait`)
+2. Apply migrations (`pnpm db:migrate`)
+3. Seed fixture data (`pnpm db:seed`)
+4. Run all app dev servers (`turbo run dev`)
+
+**Ephemeral database:** stopping dev (Ctrl+C or when Turbo exits) runs `docker compose down -v`, which removes the Postgres volume. The next `pnpm dev` repeats migrate + seed so local data matches fixtures and E2E expectations.
+
+| Script | Purpose |
+| --- | --- |
+| `pnpm dev` | Full lifecycle: prepare DB, apps, teardown on exit |
+| `pnpm dev:apps` | Apps only (no Docker); use when Postgres is managed elsewhere |
+| `pnpm db:prepare` | Up + migrate + seed (same steps as dev startup; for CI/E2E) |
+| `pnpm db:teardown` | `compose down -v` |
+
+Do not run `pnpm db:studio` expecting the database to survive after `pnpm dev` stops—the volume is destroyed on teardown.
+
+Portless / lazy per-host app startup is planned separately; this lifecycle is independent of the gateway.
+
 ---
 
 ## Environment variables
@@ -232,3 +254,4 @@ Not required for initial launch; `account.ta-evidence.com/admin/*` and `data.ta-
 | Date | Change |
 | --- | --- |
 | 2026-12-16 | Initial subdomain strategy: site, app, account, api, data; local `*.ta-evidence.localhost` mirror |
+| 2026-12-16 | Document `pnpm dev` orchestrator: ephemeral Postgres, migrate + seed on start |

@@ -4,7 +4,9 @@
   "scripts": {
     "prebuild": "pnpm --filter @ta/ui run build:styles",
     "build": "turbo run build",
-    "dev": "turbo run dev",
+    "predev": "pnpm --filter @ta/workspace build",
+    "dev": "tsx scripts/dev.ts",
+    "dev:apps": "turbo run dev",
     "lint": "biome check .",
     "format": "biome check --write .",
     "check-types": "turbo run check-types",
@@ -12,6 +14,8 @@
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "db:setup": "pnpm db:up",
+    "db:prepare": "pnpm --filter @ta/workspace build && tsx scripts/db-prepare.ts",
+    "db:teardown": "pnpm --filter @ta/workspace build && tsx scripts/db-teardown.ts",
     "db:migrate": "turbo run db:migrate --filter=@ta/db",
     "db:generate": "turbo run db:generate --filter=@ta/db",
     "db:studio": "turbo run db:studio --filter=@ta/db",
@@ -23,7 +27,9 @@
   "devDependencies": {
     "@alibaba-group/open-code-review": "1.13.1",
     "@biomejs/biome": "2.5.6",
+    "@ta/workspace": "workspace:*",
     "dotenv-cli": "11.0.0",
+    "tsx": "catalog:",
     "turbo": "2.10.7",
     "typescript": "catalog:"
   },
