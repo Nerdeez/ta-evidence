@@ -1,6 +1,7 @@
 export {
   collectPublicOrigins,
   getPublicOrigin,
+  hydratePublicOriginsFromDevelopment,
   listPublicOriginValues,
   loadRepoDotenv,
   loadRepoDotenvFromModule,

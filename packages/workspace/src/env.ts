@@ -63,6 +63,41 @@ export function loadRepoDotenvFromModule(moduleUrl: string): void {
 /** Prefix for public browser origins (`NEXT_PUBLIC_ORIGIN_<SURFACE>`). */
 export const PUBLIC_ORIGIN_ENV_PREFIX = 'NEXT_PUBLIC_ORIGIN_';
 
+let committedPublicOriginsHydrated = false;
+
+/**
+ * Fills unset `NEXT_PUBLIC_ORIGIN_*` from committed `.env.development`.
+ * `next build` uses production env files and skips `.env.development`; local monorepo
+ * builds still need those non-secret defaults until deploy env is configured.
+ */
+export function hydratePublicOriginsFromDevelopment(startDir = process.cwd()): void {
+  if (committedPublicOriginsHydrated) {
+    return;
+  }
+  committedPublicOriginsHydrated = true;
+
+  const repoRoot = findMonorepoRoot(startDir);
+  if (!repoRoot) {
+    return;
+  }
+
+  const devFile = resolve(repoRoot, '.env.development');
+  if (!existsSync(devFile)) {
+    return;
+  }
+
+  const fromDevelopment = parse(readFileSync(devFile, 'utf8'));
+  for (const [key, value] of Object.entries(fromDevelopment)) {
+    if (
+      key.startsWith(PUBLIC_ORIGIN_ENV_PREFIX) &&
+      value?.trim() &&
+      process.env[key] === undefined
+    ) {
+      process.env[key] = value;
+    }
+  }
+}
+
 export function normalizePublicOrigin(url: string): string {
   return url.trim().replace(/\/$/, '');
 }
@@ -88,13 +123,20 @@ export function collectPublicOrigins(env: NodeJS.ProcessEnv = process.env): Reco
 
 /** Distinct origin URLs from all `NEXT_PUBLIC_ORIGIN_*` variables. */
 export function listPublicOriginValues(env: NodeJS.ProcessEnv = process.env): string[] {
+  if (env === process.env) {
+    hydratePublicOriginsFromDevelopment();
+  }
   return [...new Set(Object.values(collectPublicOrigins(env)))];
 }
 
 /** Reads `NEXT_PUBLIC_ORIGIN_<SURFACE>` (case-insensitive surface). */
 export function getPublicOrigin(surface: string, env: NodeJS.ProcessEnv = process.env): string {
   const key = `${PUBLIC_ORIGIN_ENV_PREFIX}${surface.toUpperCase()}`;
-  const raw = env[key]?.trim();
+  let raw = env[key]?.trim();
+  if (!raw && env === process.env) {
+    hydratePublicOriginsFromDevelopment();
+    raw = process.env[key]?.trim();
+  }
   if (!raw) {
     throw new Error(`Missing ${key}. Add it to \`.env.development\` at the repository root.`);
   }
