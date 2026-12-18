@@ -36,7 +36,7 @@ test.describe('layout', () => {
 
     test('shows the Data link in the header pointing at the data app', async ({ page }) => {
       await page.goto('/dashboard');
-      const link = headerDataLink(page);      
+      const link = headerDataLink(page);
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute('href', dataAppUrl);
     });

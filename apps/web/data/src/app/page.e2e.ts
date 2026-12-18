@@ -49,10 +49,10 @@ test.describe('account menu', () => {
 
     test('signs out from the header menu', async ({ page }) => {
       const { name } = await testUser;
-      await page.goto('/');      
+      await page.goto('/');
       await page.getByRole('banner').getByRole('button', { name }).click();
       await page.getByRole('menuitem', { name: 'Log out' }).click();
-      await expect(page).toHaveURL(loginUrlPattern);      
+      await expect(page).toHaveURL(loginUrlPattern);
     });
   });
 });
