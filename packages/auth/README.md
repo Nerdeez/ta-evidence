@@ -35,7 +35,7 @@ Shared local defaults live in committed **`.env.development`** at the repository
 | --- | --- | --- |
 | `DATABASE_URL` | `.env.development` | PostgreSQL (`@ta/db`, Drizzle adapter) |
 | `BETTER_AUTH_URL` | `.env.development` | Public origin of `@ta/web-iam` (e.g. `http://localhost:3001`) |
-| `NEXT_PUBLIC_WEB_STRATEGIES_URL` | `.env.development` | `@ta/web-strategies`; Better Auth `trustedOrigins` |
+| `NEXT_PUBLIC_ORIGIN_*` | `.env.development` | Public browser origins per surface (`SITE`, `DATA`, `API`, …); collected for Better Auth `trustedOrigins` and cross-app nav (`@ta/workspace`) |
 | `BETTER_AUTH_SECRET` | `.env` | Signing / encryption secret (≥ 32 chars, high entropy) |
 | `BETTER_AUTH_COOKIE_DOMAIN` | Environment (optional) | Parent domain for a shared session cookie; omitted for host-only cookies |
 
@@ -77,7 +77,7 @@ The Better Auth **admin** plugin is enabled in `createAuthOptions()`. Access con
 
 - **`user`** — default at signup (`defaultRole: "user"`).
 - **`admin`** — IAM user management (list users, set roles, impersonate, etc.).
-- **`dataManager`** — `q10` permissions for the future data app (declared but not enforced in IAM yet).
+- **`dataManager`** — `q10` permissions for `@ta/web-data` (enforced via `requireDataAppAccess` / `canAccessDataApp`).
 
 Promote the first admin after migrate:
 

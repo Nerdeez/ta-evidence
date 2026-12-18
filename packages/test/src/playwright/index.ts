@@ -68,8 +68,13 @@ export type CreatePlaywrightConfigOptions = {
  * ```
  */
 export function createPlaywrightConfig(options: CreatePlaywrightConfigOptions) {
+  const pinnedKeys = new Set(
+    Object.entries(process.env)
+      .filter(([, value]) => value !== undefined && value !== '')
+      .map(([key]) => key),
+  );
   loadMonorepoDotenv(options.appRoot);
-  loadAppE2eDotenv(options.appRoot);
+  loadAppE2eDotenv(options.appRoot, { pinnedKeys });
 
   const isCI = Boolean(process.env['CI']);
   const baseURL = resolveE2eBaseURL();

@@ -1,6 +1,7 @@
 /**
  * Test-only helpers for `@ta/auth`. Do not import from production app code.
  */
+export { getAuthBaseUrl } from './better-auth/config.js';
 export {
   apiKeyHeaders,
   type CreateUserApiKeyInput,
@@ -11,6 +12,7 @@ export {
 export {
   beforeEachSignIn,
   type E2eSignInCredentials,
+  type SignInTestUserOptions,
   signInTestUser,
 } from './testing/signin.js';
 export {

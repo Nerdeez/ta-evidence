@@ -144,8 +144,9 @@ Official hostname and path conventions for TA Evidence in **production** and **l
 | `ta-evidence.com` | `https://ta-evidence.localhost` | 3000 (`@ta/web-strategies`) |
 | `account.ta-evidence.com` | `https://account.ta-evidence.localhost` | 3001 (`@ta/web-iam`) |
 | `api.ta-evidence.com` | `https://api.ta-evidence.localhost` | 3002 (`@ta/api-strategies`) |
+| `data.ta-evidence.com` | `https://data.ta-evidence.localhost` | 3004 (`@ta/web-data`) |
 
-`app` and `data` aren't routed until their workspace apps are available; ticker has no gateway route. The `.env.development` direct-port defaults still apply to `dev:apps` and standalone app commands.
+`app` isn't routed until its workspace app is available; ticker has no gateway route. The `.env.development` direct-port defaults still apply to `dev:apps` and standalone app commands.
 
 ### Local dev lifecycle
 
@@ -184,7 +185,8 @@ BETTER_AUTH_URL=https://account.ta-evidence.com
 NEXT_PUBLIC_SITE_URL=https://ta-evidence.com
 NEXT_PUBLIC_APP_URL=https://app.ta-evidence.com
 NEXT_PUBLIC_ACCOUNT_URL=https://account.ta-evidence.com
-NEXT_PUBLIC_API_STRATEGIES_URL=https://api.ta-evidence.com
+NEXT_PUBLIC_ORIGIN_API=https://api.ta-evidence.com
+NEXT_PUBLIC_ORIGIN_DATA=https://data.ta-evidence.com
 ```
 
 ### Local (`pnpm dev` overrides)
@@ -192,8 +194,9 @@ NEXT_PUBLIC_API_STRATEGIES_URL=https://api.ta-evidence.com
 ```dotenv
 BETTER_AUTH_URL=https://account.ta-evidence.localhost
 BETTER_AUTH_COOKIE_DOMAIN=ta-evidence.localhost
-NEXT_PUBLIC_WEB_STRATEGIES_URL=https://ta-evidence.localhost
-NEXT_PUBLIC_API_STRATEGIES_URL=https://api.ta-evidence.localhost
+NEXT_PUBLIC_ORIGIN_SITE=https://ta-evidence.localhost
+NEXT_PUBLIC_ORIGIN_API=https://api.ta-evidence.localhost
+NEXT_PUBLIC_ORIGIN_DATA=https://data.ta-evidence.localhost
 ```
 
 ### Better Auth `trustedOrigins`
@@ -206,7 +209,7 @@ Include every origin whose browser UI calls Better Auth (auth client or cross-or
 - `https://data.ta-evidence.com`
 - Local: `pnpm dev` passes the site and IAM origins above to Better Auth. These are different origins; IAM allows credentialed CORS from the site for the shared header's sign-out request only.
 
-Today `@ta/auth` uses `NEXT_PUBLIC_WEB_STRATEGIES_URL` for the strategies origin; prefer renaming or aliasing to `NEXT_PUBLIC_SITE_URL` over time for clarity.
+Committed defaults use the `NEXT_PUBLIC_ORIGIN_<SURFACE>` prefix (see `@ta/workspace`). `@ta/auth` includes every set value in Better Auth `trustedOrigins`.
 
 ---
 
@@ -220,7 +223,7 @@ Shared UI (`@ta/shell`) links across origins with absolute URLs:
 | API keys / account menu | `NEXT_PUBLIC_ACCOUNT_URL` + `/dashboard`, `/change-password` |
 | Admin users | `NEXT_PUBLIC_ACCOUNT_URL` + `/admin/users` |
 | Product home | `NEXT_PUBLIC_APP_URL` |
-| API quick-start (curl) | `NEXT_PUBLIC_API_STRATEGIES_URL` + `/v1/...` |
+| API quick-start (curl) | `NEXT_PUBLIC_ORIGIN_API` + `/v1/...` |
 
 Use full page navigation (`<a href>`, `window.location`) when changing subdomain. Use Next.js client routing only within a single app host.
 

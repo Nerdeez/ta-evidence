@@ -27,7 +27,9 @@ pnpm dev
 ```
 
 The standalone Turbopack server listens at [http://localhost:3001](http://localhost:3001).
-For that workflow, point Playwright at port 3001 via gitignored `.env.e2e.local` (see comments in
+Direct ports for `dev:apps`: strategies 3000, IAM 3001, API 3002, ticker 3003, `@ta/web-data` 3004
+(see [domain architecture](../../docs/architecture/domain.md)).
+For standalone HTTP e2e, point Playwright at port 3001 via gitignored `.env.e2e.local` (see comments in
 [`.env.e2e`](./.env.e2e)).
 
 ## E2e tests

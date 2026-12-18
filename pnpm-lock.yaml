@@ -179,6 +179,67 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
+  apps/web/data:
+    dependencies:
+      '@ta/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
+      '@ta/next':
+        specifier: workspace:*
+        version: link:../../../packages/next
+      '@ta/shell':
+        specifier: workspace:*
+        version: link:../../../packages/shell
+      '@ta/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      '@ta/workspace':
+        specifier: workspace:*
+        version: link:../../../packages/workspace
+      better-auth:
+        specifier: 'catalog:'
+        version: 1.7.7(drizzle-kit@0.31.10)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.14)(@types/pg@8.21.0)(kysely@0.29.6)(pg@8.23.0))(next@16.3.1(@babel/core@7.29.7)(@playwright/test@1.65.0)(@types/node@26.2.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(pg@8.23.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@4.1.11)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.41.0(react@19.2.8)
+      next:
+        specifier: 'catalog:'
+        version: 16.3.1(@babel/core@7.29.7)(@playwright/test@1.65.0)(@types/node@26.2.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      react:
+        specifier: 'catalog:'
+        version: 19.2.8
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.2.8(react@19.2.8)
+    devDependencies:
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.65.0
+      '@ta/test':
+        specifier: workspace:*
+        version: link:../../../packages/test
+      '@ta/tsconfig':
+        specifier: workspace:*
+        version: link:../../../packages/tsconfig
+      '@tailwindcss/postcss':
+        specifier: 'catalog:'
+        version: 4.3.3
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.2.0
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.2.4(@types/react@19.2.18)
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.3
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
   apps/web/iam:
     dependencies:
       '@ta/api':
@@ -469,6 +530,9 @@ importers:
       '@ta/ui':
         specifier: workspace:*
         version: link:../ui
+      '@ta/workspace':
+        specifier: workspace:*
+        version: link:../workspace
       better-auth:
         specifier: 'catalog:'
         version: 1.7.7(drizzle-kit@0.31.10)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.14)(@types/pg@8.21.0)(kysely@0.29.6)(pg@8.23.0))(next@16.3.1(@babel/core@7.29.7)(@playwright/test@1.65.0)(@types/node@26.2.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(pg@8.23.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vitest@4.1.11)
