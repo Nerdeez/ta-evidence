@@ -9,7 +9,7 @@ import {
 import { buttonVariants } from '@ta/ui/button';
 import { Toaster } from '@ta/ui/toast';
 import { cn } from '@ta/ui/utils';
-import { getPublicOrigin } from '@ta/workspace';
+import { collectPublicOrigins } from '@ta/workspace';
 
 import logoImport from './logo.svg';
 import { Menu } from './menu.js';
@@ -140,7 +140,10 @@ export async function Header({
   const session = await getServerSession();
   const user: AuthUser | null = session?.user ?? null;
   const showAdminUsersLink = Boolean(user && (await canPermission(adminUsersNavPermission)));
-  const showDataAppLink = Boolean(user && (await canAccessDataApp()));
+  // The header renders in every app: without `NEXT_PUBLIC_ORIGIN_DATA` hide the link rather than
+  // throw, which would break each page for admins and data managers only.
+  const dataAppUrl = collectPublicOrigins()['DATA'];
+  const showDataAppLink = Boolean(dataAppUrl && user && (await canAccessDataApp()));
 
   return (
     <>
@@ -159,7 +162,7 @@ export async function Header({
           <div className="flex items-center gap-2 sm:gap-3">
             {showDataAppLink ? (
               <a
-                href={getPublicOrigin('DATA')}
+                href={dataAppUrl}
                 className={cn(
                   buttonVariants({ variant: 'ghost', size: 'sm' }),
                   'text-muted-foreground hover:text-foreground',

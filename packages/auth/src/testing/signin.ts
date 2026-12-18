@@ -26,18 +26,21 @@ function resolveE2eAuthOrigin(authOrigin?: string): string {
   return getAuthBaseUrl();
 }
 
+export type SignInTestUserOptions = {
+  /**
+   * `Origin` header for Better Auth CSRF checks. Defaults to `E2E_BASE_URL`, then the IAM origin
+   * (`BETTER_AUTH_URL`).
+   */
+  origin?: string;
+};
+
 /**
  * Signs in through Better Auth's HTTP API. Cookies are stored on the browser context
  * (shared with `page` via Playwright's request fixture).
  *
  * Uses `E2E_BASE_URL` from the app `.env.e2e` (loaded by Playwright config) for `Origin`,
- * not repo `.env.development` / `BETTER_AUTH_URL` defaults. Pass `authOrigin` only to override.
+ * not repo `.env.development` / `BETTER_AUTH_URL` defaults. Pass `origin` only to override.
  */
-export type SignInTestUserOptions = {
-  /** Trusted-origin header for Better Auth CSRF checks (defaults to IAM). */
-  origin?: string;
-};
-
 export async function signInTestUser(
   page: Page,
   { email, password }: E2eSignInCredentials,
@@ -73,7 +76,7 @@ export async function signInTestUser(
  * original password. Put tests that change login credentials in their own `describe`.
  *
  * Pass `{ role: 'admin' }` to create an admin user instead of the default `user` role.
- * Use `signInOrigin` when signing in through a satellite app's `/api/auth/*` (e.g. `@ta/web-data`).
+ * Pass `origin` to override the sign-in `Origin` header (see {@link SignInTestUserOptions}).
  */
 export function beforeEachSignIn(
   options: CreateTestUserOptions & SignInTestUserOptions = {},

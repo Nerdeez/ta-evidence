@@ -1,3 +1,3 @@
 import { createNextConfig } from '@ta/next';
 
-export default createNextConfig();
+export default createNextConfig({ allowedDevOrigins: ['data.ta-evidence.localhost'] });
