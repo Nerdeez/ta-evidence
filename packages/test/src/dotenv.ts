@@ -10,17 +10,26 @@ export function loadMonorepoDotenv(packageRoot: string): void {
   loadRepoDotenv(repoRoot);
 }
 
+export type LoadAppE2eDotenvOptions = {
+  /**
+   * Env keys present before Playwright config runs (shell / CI exports). These are never
+   * overwritten by `.env.e2e*`. Other keys from e2e files override repo `.env.development`.
+   */
+  pinnedKeys?: ReadonlySet<string>;
+};
+
 /**
  * Loads optional Playwright / e2e env files at the app root (next to `playwright.config.ts`):
- * - `.env.e2e` — committed defaults (e.g. local dev URL)
+ * - `.env.e2e` — committed defaults (e.g. Portless `https://*.localhost`)
  * - `.env.e2e.local` — overrides for a machine or branch (gitignored)
  *
- * Precedence: variables already in `process.env` (shell / CI) win; then `.env.e2e.local`;
- * then `.env.e2e`.
+ * Precedence (lowest to highest): repo root `.env*` (load separately) → `.env.e2e` → `.env.e2e.local`
+ * → variables already in `process.env` at config startup (`pinnedKeys`).
  */
-export function loadAppE2eDotenv(appRoot: string): void {
+export function loadAppE2eDotenv(appRoot: string, options: LoadAppE2eDotenvOptions = {}): void {
   const e2e = resolve(appRoot, '.env.e2e');
   const e2eLocal = resolve(appRoot, '.env.e2e.local');
+  const pinned = options.pinnedKeys ?? new Set<string>();
 
   const fromFile: Record<string, string> = {};
 
@@ -32,8 +41,9 @@ export function loadAppE2eDotenv(appRoot: string): void {
   }
 
   for (const [key, value] of Object.entries(fromFile)) {
-    if (process.env[key] === undefined) {
-      process.env[key] = value;
+    if (pinned.has(key)) {
+      continue;
     }
+    process.env[key] = value;
   }
 }

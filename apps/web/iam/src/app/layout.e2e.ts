@@ -1,9 +1,10 @@
 /**
- * E2e tests for the root layout.
+ * E2e tests for the root layout and Data nav on `@ta/web-iam` (Portless `account.*.localhost`).
  */
 
 import { expect, type Page, test } from '@playwright/test';
 import { beforeEachSignIn } from '@ta/auth/testing';
+import { getPublicOrigin } from '@ta/workspace';
 
 function headerUsersLink(page: Page) {
   return page.locator('header').getByRole('link', { name: 'Users' });
@@ -12,6 +13,8 @@ function headerUsersLink(page: Page) {
 function headerDataLink(page: Page) {
   return page.locator('header').getByRole('link', { name: 'Data' });
 }
+
+const dataAppUrl = getPublicOrigin('DATA');
 
 test.describe('layout', () => {
   test.describe('regular user', () => {
@@ -25,6 +28,17 @@ test.describe('layout', () => {
     test('does not show the Data link in the header', async ({ page }) => {
       await page.goto('/dashboard');
       await expect(headerDataLink(page)).toBeHidden();
+    });
+  });
+
+  test.describe('data manager', () => {
+    beforeEachSignIn({ role: 'dataManager' });
+
+    test('shows the Data link in the header pointing at the data app', async ({ page }) => {
+      await page.goto('/dashboard');
+      const link = headerDataLink(page);      
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', dataAppUrl);
     });
   });
 
@@ -43,7 +57,7 @@ test.describe('layout', () => {
       await page.goto('/dashboard');
       const link = headerDataLink(page);
       await expect(link).toBeVisible();
-      await expect(link).toHaveAttribute('href', 'http://localhost:3004');
+      await expect(link).toHaveAttribute('href', dataAppUrl);
     });
   });
 });

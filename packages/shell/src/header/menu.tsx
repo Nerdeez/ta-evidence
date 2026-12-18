@@ -27,8 +27,13 @@ function notifySignOutError() {
 }
 
 export type MenuProps = {
-  /** Public origin of `@ta/web-iam` (Better Auth). */
+  /** Public origin of `@ta/web-iam` (account links such as change password). */
   authBaseUrl: string;
+  /**
+   * Origin used for Better Auth client HTTP calls. Defaults to `authBaseUrl`.
+   * Satellite apps that mount `/api/auth/*` should pass their own public origin.
+   */
+  authClientBaseUrl?: string;
   label: string;
   initials: string;
   email?: string | undefined;
@@ -40,6 +45,7 @@ export type MenuProps = {
 
 export function Menu({
   authBaseUrl,
+  authClientBaseUrl,
   label,
   initials,
   email,
@@ -48,7 +54,11 @@ export function Menu({
 }: MenuProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const authClient = useMemo(() => createAuthClient({ baseURL: authBaseUrl }), [authBaseUrl]);
+  const resolvedAuthClientBase = authClientBaseUrl ?? authBaseUrl;
+  const authClient = useMemo(
+    () => createAuthClient({ baseURL: resolvedAuthClientBase }),
+    [resolvedAuthClientBase],
+  );
 
   const goToChangePassword = () => {
     const target = new URL(changePasswordUrl, window.location.origin);

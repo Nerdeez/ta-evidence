@@ -1,4 +1,5 @@
-import { auth, getWebStrategiesOrigin } from '@ta/auth/next';
+import { auth } from '@ta/auth/next';
+import { getPublicOrigin } from '@ta/workspace';
 import { toNextJsHandler } from 'better-auth/next-js';
 
 const handler = toNextJsHandler(auth);
@@ -11,7 +12,7 @@ function isSignOut(request: Request): boolean {
 function allowStrategiesOrigin(request: Request, headers: Headers): boolean {
   headers.append('Vary', 'Origin');
   const origin = request.headers.get('Origin');
-  if (!origin || origin !== getWebStrategiesOrigin()) {
+  if (!origin || origin !== getPublicOrigin('SITE')) {
     return false;
   }
   headers.set('Access-Control-Allow-Origin', origin);

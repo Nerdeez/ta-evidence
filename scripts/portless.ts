@@ -6,12 +6,14 @@ const port = '443';
 const site = 'ta-evidence';
 const account = `account.${site}`;
 const api = `api.${site}`;
+const data = `data.${site}`;
 const origin = (name: string) => `https://${name}.localhost`;
 
 export const devOrigins = {
-  NEXT_PUBLIC_WEB_STRATEGIES_URL: origin(site),
+  NEXT_PUBLIC_ORIGIN_SITE: origin(site),
   BETTER_AUTH_URL: origin(account),
-  NEXT_PUBLIC_API_STRATEGIES_URL: origin(api),
+  NEXT_PUBLIC_ORIGIN_API: origin(api),
+  NEXT_PUBLIC_ORIGIN_DATA: origin(data),
   BETTER_AUTH_COOKIE_DOMAIN: `${site}.localhost`,
 };
 
@@ -35,6 +37,7 @@ export function startDevProxy(repoRoot: string) {
     [site, '3000'],
     [account, '3001'],
     [api, '3002'],
+    [data, '3004'],
   ]) {
     const result = runSync('pnpm', ['exec', 'portless', 'alias', name, upstream], repoRoot, env);
     if (result.status !== 0) {
@@ -44,7 +47,9 @@ export function startDevProxy(repoRoot: string) {
     }
   }
 
-  console.log(`[dev] Site: ${origin(site)} · Account: ${origin(account)} · API: ${origin(api)}`);
+  console.log(
+    `[dev] Site: ${origin(site)} · Account: ${origin(account)} · API: ${origin(api)} · Data: ${origin(data)}`,
+  );
 
   return spawn(
     'pnpm',

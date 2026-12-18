@@ -1,0 +1,5 @@
+/**
+ * Tailwind v4: scan shell components so utilities in `@ta/shell/header` are generated in each app.
+ * Import from app `globals.css` after `@ta/ui/tailwind.css`.
+ */
+@source "./**/*.{ts,tsx}";

@@ -28,6 +28,6 @@ jobs:
           # Better Auth is initialized when Vitest loads `@ta/api` / `@ta/auth` (no repo `.env` in CI).
           BETTER_AUTH_SECRET: ci-test-only-placeholder-not-used-at-runtime-32
           BETTER_AUTH_URL: http://localhost:3001
-          NEXT_PUBLIC_WEB_STRATEGIES_URL: http://localhost:3000
-          NEXT_PUBLIC_WEB_DATA_URL: http://localhost:3004
+          NEXT_PUBLIC_ORIGIN_SITE: http://localhost:3000
+          NEXT_PUBLIC_ORIGIN_DATA: http://localhost:3004
         run: pnpm turbo run test --affected

@@ -99,16 +99,16 @@ export const API_QUICK_START_SAMPLE_PATH = '/v1/security?limit=1';
 const LOCAL_API_ORIGIN = 'http://localhost:3002';
 const PRODUCTION_API_ORIGIN = 'https://api.ta-evidence.com';
 /** `process.env` key for the public API origin in dashboard quick-start snippets. */
-export const API_ORIGIN_ENV = 'NEXT_PUBLIC_API_STRATEGIES_URL';
+export const API_ORIGIN_ENV = 'NEXT_PUBLIC_ORIGIN_API';
 
 function defaultApiQuickStartBaseUrl(): string {
   return process.env.NODE_ENV === 'production' ? PRODUCTION_API_ORIGIN : LOCAL_API_ORIGIN;
 }
 
-/** Public API origin for curl examples (`NEXT_PUBLIC_API_STRATEGIES_URL` overrides NODE_ENV default). */
+/** Public API origin for curl examples (`NEXT_PUBLIC_ORIGIN_API` overrides NODE_ENV default). */
 export function getApiQuickStartBaseUrl(): string {
   // Key must be a string literal (not `API_ORIGIN_ENV`) so Next.js inlines it into client bundles.
-  const raw = process.env['NEXT_PUBLIC_API_STRATEGIES_URL']?.trim();
+  const raw = process.env['NEXT_PUBLIC_ORIGIN_API']?.trim();
   if (!raw) {
     return defaultApiQuickStartBaseUrl();
   }

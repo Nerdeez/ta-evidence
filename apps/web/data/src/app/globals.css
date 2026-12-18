@@ -1,4 +1,5 @@
 @import "@ta/ui/tailwind.css";
+@import "@ta/shell/styles";
 
 @source "../**/*.{ts,tsx}";
 

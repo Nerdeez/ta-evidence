@@ -1,7 +1,7 @@
 import { apiKey } from '@better-auth/api-key';
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { db } from '@ta/db';
-import { loadRepoDotenvFromModule } from '@ta/workspace';
+import { listPublicOriginValues, loadRepoDotenvFromModule } from '@ta/workspace';
 import type { User } from 'better-auth';
 import { admin } from 'better-auth/plugins';
 
@@ -50,21 +50,6 @@ export function getAuthBaseUrl(): string {
   return baseUrl.replace(/\/$/, '');
 }
 
-export function getWebStrategiesOrigin(): string {
-  loadRepoDotenvIfNeeded();
-  return (process.env['NEXT_PUBLIC_WEB_STRATEGIES_URL'] ?? 'http://localhost:3000').replace(
-    /\/$/,
-    '',
-  );
-}
-
-/** Public origin of `@ta/web-data` (data manager dashboard). */
-export function getWebDataUrl(): string {
-  loadRepoDotenvIfNeeded();
-  const url = process.env['NEXT_PUBLIC_WEB_DATA_URL'] ?? 'http://localhost:3004';
-  return url.replace(/\/$/, '');
-}
-
 /** Shared Better Auth options (API keys, Drizzle, email/password). */
 export function createAuthOptions() {
   const secret = requireEnv('BETTER_AUTH_SECRET');
@@ -97,7 +82,7 @@ export function createAuthOptions() {
         console.log(`[better-auth] Reset password requested for ${user.email}`);
       },
     },
-    trustedOrigins: [getWebStrategiesOrigin(), getWebDataUrl(), getAuthBaseUrl()],
+    trustedOrigins: [...new Set([...listPublicOriginValues(process.env), getAuthBaseUrl()])],
     plugins: [
       // User-owned keys; default header `x-api-key`.
       apiKey(),

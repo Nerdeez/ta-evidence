@@ -16,7 +16,21 @@ Or from this directory:
 pnpm dev
 ```
 
-The dev server uses Turbopack (`next dev --turbopack`) and serves at [http://localhost:3004](http://localhost:3004). Sign-in is handled by `@ta/web-iam` (`BETTER_AUTH_URL`).
+With root `pnpm dev`, Portless serves [https://data.ta-evidence.localhost](https://data.ta-evidence.localhost)
+(see [domain architecture](../../../docs/architecture/domain.md)). Standalone Turbopack listens at
+[http://localhost:3004](http://localhost:3004). Sign-in is handled by `@ta/web-iam` (`BETTER_AUTH_URL`).
+
+## E2e tests
+
+Defaults in [`.env.e2e`](./.env.e2e) match Portless hostnames. One-time: `pnpm dev:trust` at the repo root.
+
+```sh
+# from repo root — DB, Portless, IAM, and web-data
+pnpm dev
+
+# another terminal
+pnpm --filter @ta/web-data e2e
+```
 
 ## Build
 

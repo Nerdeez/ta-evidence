@@ -5,11 +5,11 @@ import {
   canPermission,
   getAuthBaseUrl,
   getServerSession,
-  getWebDataUrl,
 } from '@ta/auth/next';
 import { buttonVariants } from '@ta/ui/button';
 import { Toaster } from '@ta/ui/toast';
 import { cn } from '@ta/ui/utils';
+import { getPublicOrigin } from '@ta/workspace';
 
 import logoImport from './logo.svg';
 import { Menu } from './menu.js';
@@ -30,6 +30,11 @@ export type HeaderProps = {
   signInPath?: string;
   signUpPath?: string;
   signOutRedirect?: string;
+  /**
+   * Better Auth client API origin (defaults to IAM). Set to this app's public URL when it mounts
+   * `/api/auth/*` so sign-out and other browser auth calls stay same-origin.
+   */
+  authClientBaseUrl?: string;
 };
 
 function userInitials(name?: string | null, email?: string | null): string {
@@ -70,12 +75,14 @@ function GitHubIcon({ className }: { className?: string }) {
 function HeaderAuthActions({
   user,
   authBaseUrl,
+  authClientBaseUrl,
   signInPath,
   signUpPath,
   signOutRedirect,
 }: {
   user: AuthUser | null;
   authBaseUrl: string;
+  authClientBaseUrl: string;
   signInPath: string;
   signUpPath: string;
   signOutRedirect: string;
@@ -89,6 +96,7 @@ function HeaderAuthActions({
     return (
       <Menu
         authBaseUrl={authBaseUrl}
+        authClientBaseUrl={authClientBaseUrl}
         label={label}
         initials={initials}
         redirect={signOutRedirect}
@@ -117,8 +125,14 @@ function HeaderAuthActions({
 }
 
 /** Site header (Next.js server component). Session comes from Better Auth on the request. */
-export async function Header({ signInPath, signUpPath, signOutRedirect }: HeaderProps = {}) {
+export async function Header({
+  signInPath,
+  signUpPath,
+  signOutRedirect,
+  authClientBaseUrl,
+}: HeaderProps = {}) {
   const authBase = getAuthBaseUrl();
+  const resolvedAuthClientBase = authClientBaseUrl ?? authBase;
   const resolvedSignIn = signInPath ?? `${authBase}/login`;
   const resolvedSignUp = signUpPath ?? `${authBase}/signup`;
   const afterSignOut = signOutRedirect ?? resolvedSignIn;
@@ -145,7 +159,7 @@ export async function Header({ signInPath, signUpPath, signOutRedirect }: Header
           <div className="flex items-center gap-2 sm:gap-3">
             {showDataAppLink ? (
               <a
-                href={getWebDataUrl()}
+                href={getPublicOrigin('DATA')}
                 className={cn(
                   buttonVariants({ variant: 'ghost', size: 'sm' }),
                   'text-muted-foreground hover:text-foreground',
@@ -168,6 +182,7 @@ export async function Header({ signInPath, signUpPath, signOutRedirect }: Header
             <HeaderAuthActions
               user={user}
               authBaseUrl={authBase}
+              authClientBaseUrl={resolvedAuthClientBase}
               signInPath={resolvedSignIn}
               signUpPath={resolvedSignUp}
               signOutRedirect={afterSignOut}

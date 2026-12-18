@@ -7,10 +7,12 @@
     "./header": {
       "types": "./dist/header/header.d.ts",
       "import": "./dist/header/header.js"
-    }
+    },
+    "./styles": "./src/shell.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "src/shell.css"
   ],
   "scripts": {
     "build": "tsc && cp src/header/logo.svg dist/header/logo.svg",
@@ -18,6 +20,7 @@
   },
   "dependencies": {
     "@ta/auth": "workspace:*",
+    "@ta/workspace": "workspace:*",
     "@ta/ui": "workspace:*",
     "better-auth": "catalog:",
     "lucide-react": "catalog:"

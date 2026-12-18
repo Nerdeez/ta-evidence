@@ -1,4 +1,5 @@
 import { Header } from '@ta/shell/header';
+import { getPublicOrigin } from '@ta/workspace';
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
-        <Header />
+        <Header authClientBaseUrl={getPublicOrigin('DATA')} />
         {children}
       </body>
     </html>

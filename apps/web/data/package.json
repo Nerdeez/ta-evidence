@@ -7,19 +7,25 @@
     "dev": "next dev --turbopack -p 3004",
     "build": "next build",
     "start": "next start -p 3004",
-    "check-types": "next typegen && tsc --noEmit"
+    "check-types": "next typegen && tsc --noEmit",
+    "e2e": "playwright test",
+    "e2e:install": "playwright install chromium"
   },
   "dependencies": {
     "@ta/auth": "workspace:*",
+    "@ta/workspace": "workspace:*",
     "@ta/next": "workspace:*",
     "@ta/shell": "workspace:*",
     "@ta/ui": "workspace:*",
+    "better-auth": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
+    "@ta/test": "workspace:*",
     "@ta/tsconfig": "workspace:*",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
