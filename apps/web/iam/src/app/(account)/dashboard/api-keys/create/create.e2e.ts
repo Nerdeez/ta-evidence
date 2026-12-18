@@ -26,7 +26,8 @@ test.describe('create API key form', () => {
   test('opens a success dialog with the full secret and snippets', async ({ page, context }) => {
     const keyName = 'Reveal dialog key';
 
-    const baseUrl = process.env['E2E_BASE_URL']?.replace(/\/$/, '') ?? 'http://localhost:3001';
+    const baseUrl =
+      process.env['E2E_BASE_URL']?.replace(/\/$/, '') ?? 'https://account.ta-evidence.localhost';
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: baseUrl });
 
     await page.goto('/dashboard');

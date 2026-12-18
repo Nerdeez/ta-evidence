@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { requireMonorepoRoot } from '@ta/workspace';
 import { dbPrepare } from './db-prepare.js';
 import { dbTeardown } from './db-teardown.js';
+import { devOrigins, startDevProxy } from './portless.js';
 import { orchestratorProcessEnv, runSync } from './utils.js';
 
 const LOCK_RELATIVE = '.cache/dev-orchestrator.lock';
@@ -17,6 +18,7 @@ type LockFile = {
 };
 
 let appChild: ChildProcess | undefined;
+let proxyChild: ChildProcess | undefined;
 let repoRoot = '';
 let shuttingDown = false;
 let lockAcquired = false;
@@ -122,7 +124,7 @@ function releaseLock(): void {
   }
 }
 
-function killDevApps(child: ChildProcess): void {
+function stopChild(child: ChildProcess, signal: NodeJS.Signals): void {
   if (!child.pid) {
     return;
   }
@@ -133,14 +135,18 @@ function killDevApps(child: ChildProcess): void {
   }
 
   try {
-    process.kill(-child.pid, 'SIGTERM');
+    process.kill(-child.pid, signal);
   } catch {
     try {
-      child.kill('SIGTERM');
+      child.kill(signal);
     } catch {
       // Already exited.
     }
   }
+}
+
+function childRunning(child: ChildProcess): boolean {
+  return Boolean(child.pid) && child.exitCode === null && child.signalCode === null;
 }
 
 async function shutdown(exitCode: number): Promise<void> {
@@ -151,20 +157,16 @@ async function shutdown(exitCode: number): Promise<void> {
 
   console.log('\n[dev] Shutting down…');
 
-  if (appChild) {
-    killDevApps(appChild);
-    const deadline = Date.now() + SHUTDOWN_GRACE_MS;
-    while (appChild.exitCode === null && Date.now() < deadline) {
-      await delay(100);
-    }
-    if (appChild.exitCode === null && appChild.pid && process.platform !== 'win32') {
-      try {
-        process.kill(-appChild.pid, 'SIGKILL');
-      } catch {
-        // Ignore.
-      }
-    }
-    appChild = undefined;
+  const children = [proxyChild, appChild].filter((child) => child !== undefined);
+  for (const child of children) {
+    stopChild(child, 'SIGTERM');
+  }
+  const deadline = Date.now() + SHUTDOWN_GRACE_MS;
+  while (children.some(childRunning) && Date.now() < deadline) {
+    await delay(100);
+  }
+  for (const child of children.filter(childRunning)) {
+    stopChild(child, 'SIGKILL');
   }
 
   let finalCode = exitCode;
@@ -180,6 +182,20 @@ async function shutdown(exitCode: number): Promise<void> {
   process.exit(finalCode);
 }
 
+function watchChild(child: ChildProcess, label: string, exitCode: (code: number | null) => number) {
+  child.on('exit', (code) => {
+    if (!shuttingDown) {
+      void shutdown(exitCode(code));
+    }
+  });
+  child.on('error', (error) => {
+    if (!shuttingDown) {
+      console.error(`[dev] Failed to start ${label}:`, error.message);
+      void shutdown(1);
+    }
+  });
+}
+
 async function main(): Promise<void> {
   repoRoot = requireMonorepoRoot(dirname(fileURLToPath(import.meta.url)));
   acquireLock();
@@ -191,49 +207,29 @@ async function main(): Promise<void> {
   }
   databasePrepared = true;
 
-  console.log('[dev] Starting apps (turbo run dev)…');
+  process.on('SIGINT', () => void shutdown(130));
+  process.on('SIGTERM', () => void shutdown(143));
+  process.on('SIGHUP', () => void shutdown(129));
 
-  const orchestratorEnv = orchestratorProcessEnv();
-  appChild = spawn('pnpm', ['exec', 'turbo', 'run', 'dev'], {
+  proxyChild = startDevProxy(repoRoot);
+  watchChild(proxyChild, 'Portless', (code) => {
+    console.error('[dev] The Portless proxy exited unexpectedly.');
+    return code || 1;
+  });
+
+  console.log('[dev] Starting apps (turbo watch build dev)…');
+
+  appChild = spawn('pnpm', ['exec', 'turbo', 'watch', 'build', 'dev'], {
     cwd: repoRoot,
     stdio: 'inherit',
-    env: orchestratorEnv,
+    env: { ...orchestratorProcessEnv(), ...devOrigins },
     shell: false,
     detached: process.platform !== 'win32',
   });
-
-  appChild.on('exit', (code, signal) => {
-    if (shuttingDown) {
-      return;
-    }
-    const exitCode = signal ? 1 : (code ?? 1);
-    void shutdown(exitCode);
-  });
-
-  appChild.on('error', (error) => {
-    if (shuttingDown) {
-      return;
-    }
-    console.error('[dev] Failed to start apps:', error.message);
-    void shutdown(1);
-  });
-
-  process.on('SIGINT', () => {
-    void shutdown(130);
-  });
-  process.on('SIGTERM', () => {
-    void shutdown(143);
-  });
+  watchChild(appChild, 'apps', (code) => code ?? 1);
 }
 
 main().catch((error) => {
   console.error(error instanceof Error ? error.message : error);
-  if (repoRoot && databasePrepared && !shuttingDown) {
-    const teardownCode = dbTeardown(repoRoot);
-    if (teardownCode !== 0) {
-      console.error(`[dev] Teardown exited with code ${teardownCode}`);
-    }
-  }
-  releaseLock();
-  process.exit(1);
+  void shutdown(1);
 });

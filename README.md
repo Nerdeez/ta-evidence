@@ -73,24 +73,20 @@ cp .env.example .env   # secrets only — shared dev defaults are in `.env.devel
 
 Add `BETTER_AUTH_SECRET` to `.env` (see `.env.example`; generate with `openssl rand -base64 32`). Optional: `OCR_LLM_TOKEN` for `pnpm code-review`.
 
-Run local development (Docker Postgres on port **15432**, migrations, seed, all apps):
+With Docker running, trust the local HTTPS certificate authority once for this checkout, then start development:
 
 ```sh
+pnpm dev:trust
 pnpm dev
 ```
 
-Ctrl+C stops apps and runs `docker compose down -v` (fresh DB on the next `pnpm dev`). See [`docs/architecture/domain.md`](docs/architecture/domain.md) for hostnames and lifecycle.
+`pnpm dev` starts Postgres, applies migrations and fixtures, then starts Portless and all dev apps. Workspace package changes (e.g. `@ta/shell`) trigger a `build` and restart dependent Next dev servers via [Turborepo watch](https://turborepo.dev/docs/reference/watch).
 
-Schema workflows: [`packages/db/README.md`](packages/db/README.md). Apps-only without Docker: `pnpm dev:apps`.
+- Site: [https://ta-evidence.localhost](https://ta-evidence.localhost)
+- IAM: [https://account.ta-evidence.localhost](https://account.ta-evidence.localhost)
+- API: [https://api.ta-evidence.localhost/health](https://api.ta-evidence.localhost/health)
 
-Interim URLs use fixed ports until the gateway ships:
-
-| App | Port |
-| --- | --- |
-| `@ta/web-strategies` | 3000 |
-| `@ta/web-iam` | 3001 |
-| `@ta/api-strategies` | 3002 |
-| `@ta/api-ticker` | 3003 |
+Ctrl+C stops the proxy and apps and removes the Postgres volume. Use `pnpm dev:apps` for direct ports when you manage the database yourself. See [domain architecture](docs/architecture/domain.md) for routing and [database workflows](packages/db/README.md) for schema changes.
 
 Build everything:
 

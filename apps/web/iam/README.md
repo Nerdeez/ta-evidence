@@ -12,7 +12,9 @@ Route groups organize layouts without changing URLs:
 
 ## Development
 
-From the repository root:
+For the full stack, run `pnpm dev` from the repository root and open
+[https://account.ta-evidence.localhost](https://account.ta-evidence.localhost).
+For standalone HTTP development:
 
 ```sh
 pnpm exec turbo dev --filter=./apps/web/iam
@@ -24,7 +26,22 @@ Or from this directory:
 pnpm dev
 ```
 
-The dev server uses Turbopack (`next dev --turbopack`) and serves at [http://localhost:3001](http://localhost:3001). Local ports: `@ta/web-strategies` 3000, `@ta/web-iam` 3001, `@ta/api-strategies` 3002, `@ta/api-ticker` 3003.
+The standalone Turbopack server listens at [http://localhost:3001](http://localhost:3001).
+For that workflow, point Playwright at port 3001 via gitignored `.env.e2e.local` (see comments in
+[`.env.e2e`](./.env.e2e)).
+
+## E2e tests
+
+Defaults in [`.env.e2e`](./.env.e2e) target the same Portless hostnames as root `pnpm dev`.
+One-time: `pnpm dev:trust` at the repo root (trusts the local CA in the browser/OS).
+
+```sh
+# from repo root — DB, Portless, and apps
+pnpm dev
+
+# another terminal
+pnpm --filter @ta/web-iam e2e
+```
 
 ## Build
 

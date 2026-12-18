@@ -23,8 +23,8 @@ Official hostname and path conventions for TA Evidence in **production** and **l
 2. **Paths are in-app sections** — e.g. `/strategies/*` on the public site, `/admin/*` on account. Avoid using apex paths to stitch together separate deployables (`/account/*` on marketing) unless documented as a multi-zone exception.
 3. **Public API only on `api.*`** — Machine clients, API keys, and documented REST routes. Do not host Better Auth (`/api/auth/*`) on the API subdomain.
 4. **IAM on a single account origin** — Better Auth `baseURL` is the public origin of `@ta/web-iam`. Public login flows and private dashboard/admin share that host; access control is path- and role-based.
-5. **Session cookies on the registrable domain** — Production cookies use `Domain=.ta-evidence.com` so `ta-evidence.com`, `app.`, `account.`, and `data.` can share a session. Configure Better Auth `trustedOrigins` for every browser origin that runs the auth client.
-6. **Local mirrors production hostnames** — Use `*.ta-evidence.localhost` (and a local TLS/proxy) so URLs, redirects, and cookie behavior match prod. Until the dev gateway ships, apps may still listen on fixed ports; env vars should target the **hostname** shape below, not `localhost:PORT`, for new work.
+5. **Share session cookies explicitly** — Set `BETTER_AUTH_COOKIE_DOMAIN=ta-evidence.com` in production when deploying the trusted sibling apps that need a shared session. Without it, Better Auth uses host-only cookies. Configure Better Auth `trustedOrigins` for authorized browser origins and CORS separately for any endpoints they call cross-origin.
+6. **Local mirrors production hostnames** — The HTTPS dev gateway serves the equivalent `.localhost` hosts. Direct ports remain available for standalone development and existing E2E tooling.
 
 ---
 
@@ -137,19 +137,15 @@ Official hostname and path conventions for TA Evidence in **production** and **l
 
 ## Local development
 
-Local hostnames mirror production. A dev gateway (e.g. Caddy) terminates TLS and reverse-proxies to app processes on fixed ports.
+`pnpm dev` runs a repository-scoped Portless HTTPS proxy on loopback port `443` (`https://<name>.localhost`, no port in the URL). Portless uses `--unprivileged --https`; run `pnpm dev:trust` once per checkout to trust its local CA. If binding `443` fails (another process owns it), stop that service or adjust Portless in [scripts/portless.ts](../../scripts/portless.ts). If a browser doesn't resolve the `.localhost` names, use a browser with built-in `.localhost` support or configure local hosts entries.
 
-| Production | Local | Typical dev port (interim) |
+| Production | Local | Upstream port |
 | --- | --- | --- |
-| `ta-evidence.com` | `ta-evidence.localhost` | 3000 (`@ta/web-strategies`) |
-| `app.ta-evidence.com` | `app.ta-evidence.localhost` | TBD |
-| `account.ta-evidence.com` | `account.ta-evidence.localhost` | 3001 (`@ta/web-iam`) |
-| `api.ta-evidence.com` | `api.ta-evidence.localhost` | 3002 (`@ta/api-strategies`) |
-| `data.ta-evidence.com` | `data.ta-evidence.localhost` | TBD |
+| `ta-evidence.com` | `https://ta-evidence.localhost` | 3000 (`@ta/web-strategies`) |
+| `account.ta-evidence.com` | `https://account.ta-evidence.localhost` | 3001 (`@ta/web-iam`) |
+| `api.ta-evidence.com` | `https://api.ta-evidence.localhost` | 3002 (`@ta/api-strategies`) |
 
-Developers open **`https://ta-evidence.localhost`** (and sibling hosts), not bare `http://localhost:3000`, once the gateway is enabled. Trust the local CA once per machine (gateway docs).
-
-**Interim:** Root `.env.development` may still use `http://localhost:PORT` until gateway rollout; migrating env to `https://*.ta-evidence.localhost` is the target state documented here.
+`app` and `data` aren't routed until their workspace apps are available; ticker has no gateway route. The `.env.development` direct-port defaults still apply to `dev:apps` and standalone app commands.
 
 ### Local dev lifecycle
 
@@ -158,20 +154,21 @@ Developers open **`https://ta-evidence.localhost`** (and sibling hosts), not bar
 1. Start Postgres (`docker compose up -d --wait`)
 2. Apply migrations (`pnpm db:migrate`)
 3. Seed fixture data (`pnpm db:seed`)
-4. Run all app dev servers (`turbo run dev`)
+4. Start Portless and app dev servers (`turbo watch build dev` — rebuilds workspace packages on change, then restarts interruptible dev tasks)
 
-**Ephemeral database:** stopping dev (Ctrl+C or when Turbo exits) runs `docker compose down -v`, which removes the Postgres volume. The next `pnpm dev` repeats migrate + seed so local data matches fixtures and E2E expectations.
+**Ephemeral database:** stopping dev (Ctrl+C or when Turbo exits) stops the apps and proxy, then runs `docker compose down -v`. The next `pnpm dev` repeats migrate + seed so local data matches fixtures and E2E expectations.
 
 | Script | Purpose |
 | --- | --- |
-| `pnpm dev` | Full lifecycle: prepare DB, apps, teardown on exit |
-| `pnpm dev:apps` | Apps only (no Docker); use when Postgres is managed elsewhere |
+| `pnpm dev` | Full lifecycle: prepare DB, proxy, apps, teardown on exit |
+| `pnpm dev:trust` | Trust the checkout's Portless CA |
+| `pnpm dev:apps` | Direct-port apps only (no Docker or proxy) |
 | `pnpm db:prepare` | Up + migrate + seed (same steps as dev startup; for CI/E2E) |
 | `pnpm db:teardown` | `compose down -v` |
 
 Do not run `pnpm db:studio` expecting the database to survive after `pnpm dev` stops—the volume is destroyed on teardown.
 
-Portless / lazy per-host app startup is planned separately; this lifecycle is independent of the gateway.
+Lazy per-host app startup is planned separately.
 
 ---
 
@@ -190,14 +187,12 @@ NEXT_PUBLIC_ACCOUNT_URL=https://account.ta-evidence.com
 NEXT_PUBLIC_API_STRATEGIES_URL=https://api.ta-evidence.com
 ```
 
-### Local (target, with gateway)
+### Local (`pnpm dev` overrides)
 
 ```dotenv
 BETTER_AUTH_URL=https://account.ta-evidence.localhost
-
-NEXT_PUBLIC_SITE_URL=https://ta-evidence.localhost
-NEXT_PUBLIC_APP_URL=https://app.ta-evidence.localhost
-NEXT_PUBLIC_ACCOUNT_URL=https://account.ta-evidence.localhost
+BETTER_AUTH_COOKIE_DOMAIN=ta-evidence.localhost
+NEXT_PUBLIC_WEB_STRATEGIES_URL=https://ta-evidence.localhost
 NEXT_PUBLIC_API_STRATEGIES_URL=https://api.ta-evidence.localhost
 ```
 
@@ -209,7 +204,7 @@ Include every origin whose browser UI calls Better Auth (auth client or cross-or
 - `https://app.ta-evidence.com`
 - `https://account.ta-evidence.com`
 - `https://data.ta-evidence.com`
-- Local equivalents: `https://ta-evidence.localhost`, `https://app.ta-evidence.localhost`, etc.
+- Local: `pnpm dev` passes the site and IAM origins above to Better Auth. These are different origins; IAM allows credentialed CORS from the site for the shared header's sign-out request only.
 
 Today `@ta/auth` uses `NEXT_PUBLIC_WEB_STRATEGIES_URL` for the strategies origin; prefer renaming or aliasing to `NEXT_PUBLIC_SITE_URL` over time for clarity.
 
@@ -247,7 +242,7 @@ Not required for initial launch; `account.ta-evidence.com/admin/*` and `data.ta-
 
 - `@ta/auth` — [packages/auth/README.md](../../packages/auth/README.md) (`BETTER_AUTH_URL`, trusted origins)
 - `@ta/api-strategies` — [apps/api/strategies/README.md](../../apps/api/strategies/README.md) (`/v1/`, production API host)
-- Local dev gateway — _to be documented when `apps/gateway` lands_
+- Local dev gateway — [scripts/portless.ts](../../scripts/portless.ts)
 
 ## Changelog
 
@@ -255,3 +250,4 @@ Not required for initial launch; `account.ta-evidence.com/admin/*` and `data.ta-
 | --- | --- |
 | 2026-12-16 | Initial subdomain strategy: site, app, account, api, data; local `*.ta-evidence.localhost` mirror |
 | 2026-12-16 | Document `pnpm dev` orchestrator: ephemeral Postgres, migrate + seed on start |
+| 2026-12-18 | Portless HTTPS on loopback `443`; local URLs omit explicit port |

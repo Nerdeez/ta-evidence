@@ -4,6 +4,9 @@ import { loadAppE2eDotenv, loadMonorepoDotenv } from '../dotenv.js';
 /** Env var for the app-under-test origin (no trailing slash). */
 export const E2E_BASE_URL_ENV = 'E2E_BASE_URL';
 
+/** Optional second origin (e.g. marketing site) for cross-subdomain e2e. */
+export const E2E_SITE_URL_ENV = 'E2E_SITE_URL';
+
 function resolveE2eBaseURL(): string {
   const raw = process.env[E2E_BASE_URL_ENV]?.trim();
   if (!raw) {
@@ -12,6 +15,18 @@ function resolveE2eBaseURL(): string {
     );
   }
   return raw.replace(/\/$/, '');
+}
+
+function resolveIgnoreHTTPSErrors(baseURL: string): boolean {
+  if (process.env['E2E_INSECURE_TLS'] === '1') {
+    return true;
+  }
+  try {
+    const { hostname, protocol } = new URL(baseURL);
+    return protocol === 'https:' && hostname.endsWith('.localhost');
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -32,8 +47,9 @@ export type CreatePlaywrightConfigOptions = {
  * **Convention (per app)**
  * - `playwright.config.ts` at the app root
  * - Colocated `*.e2e.ts` files under `src`
- * - Optional committed `E2E_BASE_URL` in `.env.e2e`; optional gitignored overrides in `.env.e2e.local`
- * - Start the app yourself (e.g. `pnpm dev` in that app) before `playwright test` when targeting localhost; this config does not spawn a server
+ * - Committed `.env.e2e` (e.g. Portless `https://account.*.localhost`); overrides in `.env.e2e.local`
+ * - HTTPS on `*.localhost` sets `ignoreHTTPSErrors` (Portless CA); or set `E2E_INSECURE_TLS=1`
+ * - Start the stack yourself (root `pnpm dev`) before `playwright test`; this config does not spawn servers
  *
  * **App setup**
  * - `devDependencies`: `@ta/test`, `@playwright/test`
@@ -57,6 +73,7 @@ export function createPlaywrightConfig(options: CreatePlaywrightConfigOptions) {
 
   const isCI = Boolean(process.env['CI']);
   const baseURL = resolveE2eBaseURL();
+  const ignoreHTTPSErrors = resolveIgnoreHTTPSErrors(baseURL);
 
   return defineConfig({
     testDir: `${options.appRoot}/src`,
@@ -70,6 +87,7 @@ export function createPlaywrightConfig(options: CreatePlaywrightConfigOptions) {
     reporter: [['html', { outputFolder: `${options.appRoot}/playwright-report`, open: 'never' }]],
     use: {
       baseURL,
+      ignoreHTTPSErrors,
       trace: 'on-first-retry',
     },
     projects: [

@@ -45,17 +45,29 @@ function requireEnv(name: string): string {
 
 /** Public origin of `@ta/web-iam` (Better Auth handler at `/api/auth/*`). */
 export function getAuthBaseUrl(): string {
+  loadRepoDotenvIfNeeded();
   const baseUrl = process.env['BETTER_AUTH_URL'] ?? 'http://localhost:3001';
   return baseUrl.replace(/\/$/, '');
 }
 
-const webStrategiesUrl = process.env['NEXT_PUBLIC_WEB_STRATEGIES_URL'] ?? 'http://localhost:3000';
+export function getWebStrategiesOrigin(): string {
+  loadRepoDotenvIfNeeded();
+  return (process.env['NEXT_PUBLIC_WEB_STRATEGIES_URL'] ?? 'http://localhost:3000').replace(
+    /\/$/,
+    '',
+  );
+}
 
 /** Shared Better Auth options (API keys, Drizzle, email/password). */
 export function createAuthOptions() {
+  const secret = requireEnv('BETTER_AUTH_SECRET');
+  const cookieDomain = process.env['BETTER_AUTH_COOKIE_DOMAIN']?.trim();
   return {
-    secret: requireEnv('BETTER_AUTH_SECRET'),
+    secret,
     baseURL: getAuthBaseUrl(),
+    ...(cookieDomain && {
+      advanced: { crossSubDomainCookies: { enabled: true, domain: cookieDomain } },
+    }),
     database: drizzleAdapter(db, {
       provider: 'pg',
       transaction: true,
@@ -78,7 +90,7 @@ export function createAuthOptions() {
         console.log(`[better-auth] Reset password requested for ${user.email}`);
       },
     },
-    trustedOrigins: [webStrategiesUrl, getAuthBaseUrl()],
+    trustedOrigins: [getWebStrategiesOrigin(), getAuthBaseUrl()],
     plugins: [
       // User-owned keys; default header `x-api-key`.
       apiKey(),

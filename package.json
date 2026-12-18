@@ -6,7 +6,8 @@
     "build": "turbo run build",
     "predev": "pnpm --filter @ta/workspace build",
     "dev": "tsx scripts/dev.ts",
-    "dev:apps": "turbo run dev",
+    "dev:apps": "turbo watch build dev",
+    "dev:trust": "pnpm --filter @ta/workspace build && tsx scripts/portless.ts",
     "lint": "biome check .",
     "format": "biome check --write .",
     "check-types": "turbo run check-types",
@@ -29,6 +30,7 @@
     "@biomejs/biome": "2.5.6",
     "@ta/workspace": "workspace:*",
     "dotenv-cli": "11.0.0",
+    "portless": "0.19.0",
     "tsx": "catalog:",
     "turbo": "2.10.7",
     "typescript": "catalog:"

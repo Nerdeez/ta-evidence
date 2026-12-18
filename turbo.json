@@ -37,8 +37,17 @@
     },
     "lint": {},
     "dev": {
+      "dependsOn": ["^build"],
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "interruptible": true,
+      "passThroughEnv": [
+        "BETTER_AUTH_COOKIE_DOMAIN",
+        "BETTER_AUTH_URL",
+        "DATABASE_URL",
+        "NEXT_PUBLIC_API_STRATEGIES_URL",
+        "NEXT_PUBLIC_WEB_STRATEGIES_URL"
+      ]
     }
   }
 }
