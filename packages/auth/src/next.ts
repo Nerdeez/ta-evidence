@@ -7,7 +7,7 @@ export {
   formatMaskedApiKeyDisplay,
   type PublicApiKey,
 } from './better-auth/api-key.js';
-export { getAuthBaseUrl } from './better-auth/config.js';
+export { getAuthBaseUrl, getWebStrategiesOrigin } from './better-auth/config.js';
 export { type AuthSession, type AuthUser, auth } from './better-auth/next.auth.js';
 export {
   type AuthPermissions,

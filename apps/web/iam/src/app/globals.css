@@ -1,6 +1,7 @@
 @import "@ta/ui/tailwind.css";
 
 @source "../**/*.{ts,tsx}";
+@source "../../../../../packages/shell/src/**/*.{ts,tsx}";
 
 @theme inline {
   --font-sans: var(--font-geist-sans);

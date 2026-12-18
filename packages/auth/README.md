@@ -37,6 +37,10 @@ Shared local defaults live in committed **`.env.development`** at the repository
 | `BETTER_AUTH_URL` | `.env.development` | Public origin of `@ta/web-iam` (e.g. `http://localhost:3001`) |
 | `NEXT_PUBLIC_WEB_STRATEGIES_URL` | `.env.development` | `@ta/web-strategies`; Better Auth `trustedOrigins` |
 | `BETTER_AUTH_SECRET` | `.env` | Signing / encryption secret (≥ 32 chars, high entropy) |
+| `BETTER_AUTH_COOKIE_DOMAIN` | Environment (optional) | Parent domain for a shared session cookie; omitted for host-only cookies |
+
+The root `pnpm dev` command sets the local HTTPS origins and cookie domain automatically.
+See the [domain architecture](../../docs/architecture/domain.md#local-development).
 
 ## Generating auth tables in `@ta/db`
 

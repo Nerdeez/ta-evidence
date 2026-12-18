@@ -66,6 +66,7 @@ export function Menu({
       try {
         await authClient.signOut({
           fetchOptions: {
+            credentials: 'include',
             onSuccess: () => {
               window.location.assign(redirect);
             },
