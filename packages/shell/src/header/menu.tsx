@@ -12,7 +12,7 @@ import {
 } from '@ta/ui/dropdown-menu';
 import { toast } from '@ta/ui/toast';
 import { createAuthClient } from 'better-auth/react';
-import { KeyRound, LogOut } from 'lucide-react';
+import { KeyRound, LogOut, Terminal } from 'lucide-react';
 import { useRouter } from 'next/navigation.js';
 import { useMemo, useTransition } from 'react';
 
@@ -60,8 +60,8 @@ export function Menu({
     [resolvedAuthClientBase],
   );
 
-  const goToChangePassword = () => {
-    const target = new URL(changePasswordUrl, window.location.origin);
+  const goToAccountPage = (url: string) => {
+    const target = new URL(url, window.location.origin);
     if (target.origin === window.location.origin) {
       router.push(`${target.pathname}${target.search}${target.hash}`);
       return;
@@ -118,7 +118,14 @@ export function Menu({
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={isPending} onClick={goToChangePassword}>
+        <DropdownMenuItem
+          disabled={isPending}
+          onClick={() => goToAccountPage(`${authBaseUrl}/dashboard`)}
+        >
+          <Terminal className="size-4" aria-hidden />
+          API keys
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={isPending} onClick={() => goToAccountPage(changePasswordUrl)}>
           <KeyRound className="size-4" aria-hidden />
           Change password
         </DropdownMenuItem>

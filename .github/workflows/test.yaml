@@ -30,4 +30,5 @@ jobs:
           BETTER_AUTH_URL: http://localhost:3001
           NEXT_PUBLIC_ORIGIN_SITE: http://localhost:3000
           NEXT_PUBLIC_ORIGIN_DATA: http://localhost:3004
+          NEXT_PUBLIC_ORIGIN_PORTFOLIOS: http://localhost:3005
         run: pnpm turbo run test --affected

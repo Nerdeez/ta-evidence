@@ -2,6 +2,7 @@
 
 import { type ErrorResponse, errorResponse } from '@ta/api';
 import { auth } from '@ta/auth/next';
+import { getPublicOrigin } from '@ta/workspace';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -16,7 +17,7 @@ export async function signUpAction(values: SignUpValues): Promise<ErrorResponse>
         name,
         email,
         password,
-        callbackURL: '/dashboard',
+        callbackURL: getPublicOrigin('PORTFOLIOS'),
       },
       headers: await headers(),
     });

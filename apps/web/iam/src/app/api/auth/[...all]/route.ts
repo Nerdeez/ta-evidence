@@ -1,5 +1,5 @@
 import { auth } from '@ta/auth/next';
-import { getPublicOrigin } from '@ta/workspace';
+import { listPublicOriginValues, normalizePublicOrigin } from '@ta/workspace';
 import { toNextJsHandler } from 'better-auth/next-js';
 
 const handler = toNextJsHandler(auth);
@@ -9,10 +9,14 @@ function isSignOut(request: Request): boolean {
   return new URL(request.url).pathname === '/api/auth/sign-out';
 }
 
-function allowStrategiesOrigin(request: Request, headers: Headers): boolean {
+function allowSignOutOrigin(request: Request, headers: Headers): boolean {
   headers.append('Vary', 'Origin');
   const origin = request.headers.get('Origin');
-  if (!origin || origin !== getPublicOrigin('SITE')) {
+  if (!origin) {
+    return false;
+  }
+  const allowed = new Set(listPublicOriginValues());
+  if (!allowed.has(normalizePublicOrigin(origin))) {
     return false;
   }
   headers.set('Access-Control-Allow-Origin', origin);
@@ -20,13 +24,14 @@ function allowStrategiesOrigin(request: Request, headers: Headers): boolean {
   return true;
 }
 
-// The shared site header signs out through IAM. Other auth endpoints do not need CORS.
+// Satellite apps that use IAM for sign-out (not local `/api/auth/*`) must set `NEXT_PUBLIC_ORIGIN_*`.
+// Same source as Better Auth `trustedOrigins`; other auth endpoints do not need CORS.
 export function OPTIONS(request: Request): Response {
   const headers = new Headers();
   if (
     !isSignOut(request) ||
     request.headers.get('Access-Control-Request-Method') !== 'POST' ||
-    !allowStrategiesOrigin(request, headers)
+    !allowSignOutOrigin(request, headers)
   ) {
     return new Response(null, { status: 403, headers });
   }
@@ -38,7 +43,7 @@ export function OPTIONS(request: Request): Response {
 export async function POST(request: Request): Promise<Response> {
   const response = await handler.POST(request);
   if (isSignOut(request)) {
-    allowStrategiesOrigin(request, response.headers);
+    allowSignOutOrigin(request, response.headers);
   }
   return response;
 }

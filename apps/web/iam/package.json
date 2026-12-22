@@ -23,6 +23,7 @@
     "@ta/next": "workspace:*",
     "@ta/shell": "workspace:*",
     "@ta/ui": "workspace:*",
+    "@ta/workspace": "workspace:*",
     "@tanstack/react-form": "catalog:",
     "better-auth": "catalog:",
     "lucide-react": "catalog:",
