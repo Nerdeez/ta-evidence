@@ -7,6 +7,7 @@ const site = 'ta-evidence';
 const account = `account.${site}`;
 const api = `api.${site}`;
 const data = `data.${site}`;
+const portfolios = `portfolios.${site}`;
 const origin = (name: string) => `https://${name}.localhost`;
 
 export const devOrigins = {
@@ -14,6 +15,7 @@ export const devOrigins = {
   BETTER_AUTH_URL: origin(account),
   NEXT_PUBLIC_ORIGIN_API: origin(api),
   NEXT_PUBLIC_ORIGIN_DATA: origin(data),
+  NEXT_PUBLIC_ORIGIN_PORTFOLIOS: origin(portfolios),
   BETTER_AUTH_COOKIE_DOMAIN: `${site}.localhost`,
 };
 
@@ -38,6 +40,7 @@ export function startDevProxy(repoRoot: string) {
     [account, '3001'],
     [api, '3002'],
     [data, '3004'],
+    [portfolios, '3005'],
   ]) {
     const result = runSync('pnpm', ['exec', 'portless', 'alias', name, upstream], repoRoot, env);
     if (result.status !== 0) {
@@ -48,7 +51,7 @@ export function startDevProxy(repoRoot: string) {
   }
 
   console.log(
-    `[dev] Site: ${origin(site)} · Account: ${origin(account)} · API: ${origin(api)} · Data: ${origin(data)}`,
+    `[dev] Site: ${origin(site)} · Account: ${origin(account)} · API: ${origin(api)} · Data: ${origin(data)} · Portfolios: ${origin(portfolios)}`,
   );
 
   return spawn(

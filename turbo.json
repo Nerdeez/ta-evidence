@@ -47,6 +47,7 @@
         "DATABASE_URL",
         "NEXT_PUBLIC_ORIGIN_API",
         "NEXT_PUBLIC_ORIGIN_DATA",
+        "NEXT_PUBLIC_ORIGIN_PORTFOLIOS",
         "NEXT_PUBLIC_ORIGIN_SITE"
       ]
     }

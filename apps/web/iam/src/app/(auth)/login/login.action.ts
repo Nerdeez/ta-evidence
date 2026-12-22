@@ -2,12 +2,14 @@
 
 import { type ErrorResponse, errorResponse } from '@ta/api';
 import { auth } from '@ta/auth/next';
+import { getPublicOrigin } from '@ta/workspace';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { type LoginValues, loginSchema } from './login.schema';
 
 export async function loginAction(values: LoginValues): Promise<ErrorResponse> {
+  const portfoliosUrl = getPublicOrigin('PORTFOLIOS');
   try {
     const { email, password } = loginSchema.parse(values);
 
@@ -15,7 +17,7 @@ export async function loginAction(values: LoginValues): Promise<ErrorResponse> {
       body: {
         email,
         password,
-        callbackURL: '/dashboard',
+        callbackURL: portfoliosUrl,
       },
       headers: await headers(),
     });
@@ -27,5 +29,5 @@ export async function loginAction(values: LoginValues): Promise<ErrorResponse> {
     throw error;
   }
 
-  redirect('/dashboard');
+  redirect(portfoliosUrl);
 }

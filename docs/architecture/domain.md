@@ -7,7 +7,7 @@ Official hostname and path conventions for TA Evidence in **production** and **l
 | Surface | Production host | Local host | Monorepo app |
 | --- | --- | --- | --- |
 | Public site (marketing, strategies, blog) | `ta-evidence.com` | `ta-evidence.localhost` | `@ta/web-strategies` |
-| Logged-in product (portfolios, workspace) | `app.ta-evidence.com` | `app.ta-evidence.localhost` | _future `@ta/web-app`_ |
+| Portfolios (default after sign-in) | `portfolios.ta-evidence.com` | `portfolios.ta-evidence.localhost` | `@ta/web-portfolios` |
 | Account / IAM (auth + API keys + admin) | `account.ta-evidence.com` | `account.ta-evidence.localhost` | `@ta/web-iam` |
 | Public REST API | `api.ta-evidence.com` | `api.ta-evidence.localhost` | `@ta/api-strategies` |
 | Data management (internal) | `data.ta-evidence.com` | `data.ta-evidence.localhost` | `@ta/web/data` |
@@ -45,25 +45,17 @@ Official hostname and path conventions for TA Evidence in **production** and **l
 
 **App:** `@ta/web-strategies` (may grow into general marketing + content).
 
-**Navigation:** “Sign in” → `https://account.ta-evidence.com/login` (with appropriate `callbackURL` to `app` or return URL).
+**Navigation:** “Sign in” → `https://account.ta-evidence.com/login` → `https://portfolios.ta-evidence.com/`.
 
 ---
 
-### `app.ta-evidence.com` — product (authenticated)
+### `portfolios.ta-evidence.com` — portfolios (authenticated)
 
-**Purpose:** Post-login workspace — portfolios and product features.
+**Purpose:** The portfolio list at `/` is the default destination after sign-in and automatic sign-in following email verification.
 
-**Example paths:**
+**App:** `@ta/web-portfolios`.
 
-| Path | Description |
-| --- | --- |
-| `/` | App home |
-| `/portfolios` | Portfolio list |
-| `/portfolios/*` | Portfolio detail / edit |
-
-**App:** Future dedicated web app; not necessarily the strategies marketing app.
-
-**Auth:** Requires session (cookie from account origin). Unauthenticated users redirect to account login with return URL.
+**Auth:** All verified users, regardless of role. Signed-out visitors go to IAM `/login`; unverified sessions go to IAM `/verify-email`. The account menu links to IAM `/dashboard` for API keys.
 
 ---
 
@@ -145,8 +137,9 @@ Official hostname and path conventions for TA Evidence in **production** and **l
 | `account.ta-evidence.com` | `https://account.ta-evidence.localhost` | 3001 (`@ta/web-iam`) |
 | `api.ta-evidence.com` | `https://api.ta-evidence.localhost` | 3002 (`@ta/api-strategies`) |
 | `data.ta-evidence.com` | `https://data.ta-evidence.localhost` | 3004 (`@ta/web-data`) |
+| `portfolios.ta-evidence.com` | `https://portfolios.ta-evidence.localhost` | 3005 (`@ta/web-portfolios`) |
 
-`app` isn't routed until its workspace app is available; ticker has no gateway route. The `.env.development` direct-port defaults still apply to `dev:apps` and standalone app commands.
+Ticker has no gateway route. The `.env.development` direct-port defaults still apply to `dev:apps` and standalone app commands.
 
 ### Local dev lifecycle
 
@@ -181,10 +174,10 @@ Shared files: `.env.development` (committed defaults), `.env` (secrets, gitignor
 
 ```dotenv
 BETTER_AUTH_URL=https://account.ta-evidence.com
+BETTER_AUTH_COOKIE_DOMAIN=ta-evidence.com
 
-NEXT_PUBLIC_SITE_URL=https://ta-evidence.com
-NEXT_PUBLIC_APP_URL=https://app.ta-evidence.com
-NEXT_PUBLIC_ACCOUNT_URL=https://account.ta-evidence.com
+NEXT_PUBLIC_ORIGIN_SITE=https://ta-evidence.com
+NEXT_PUBLIC_ORIGIN_PORTFOLIOS=https://portfolios.ta-evidence.com
 NEXT_PUBLIC_ORIGIN_API=https://api.ta-evidence.com
 NEXT_PUBLIC_ORIGIN_DATA=https://data.ta-evidence.com
 ```
@@ -197,6 +190,7 @@ BETTER_AUTH_COOKIE_DOMAIN=ta-evidence.localhost
 NEXT_PUBLIC_ORIGIN_SITE=https://ta-evidence.localhost
 NEXT_PUBLIC_ORIGIN_API=https://api.ta-evidence.localhost
 NEXT_PUBLIC_ORIGIN_DATA=https://data.ta-evidence.localhost
+NEXT_PUBLIC_ORIGIN_PORTFOLIOS=https://portfolios.ta-evidence.localhost
 ```
 
 ### Better Auth `trustedOrigins`
@@ -204,10 +198,10 @@ NEXT_PUBLIC_ORIGIN_DATA=https://data.ta-evidence.localhost
 Include every origin whose browser UI calls Better Auth (auth client or cross-origin fetches):
 
 - `https://ta-evidence.com` (and `https://www.ta-evidence.com` if not redirected before the request)
-- `https://app.ta-evidence.com`
+- `https://portfolios.ta-evidence.com`
 - `https://account.ta-evidence.com`
 - `https://data.ta-evidence.com`
-- Local: `pnpm dev` passes the site and IAM origins above to Better Auth. These are different origins; IAM allows credentialed CORS from the site for the shared header's sign-out request only.
+- Local: `pnpm dev` passes the local origins above to Better Auth. IAM allows credentialed CORS from the site and portfolios for the shared header's sign-out request only.
 
 Committed defaults use the `NEXT_PUBLIC_ORIGIN_<SURFACE>` prefix (see `@ta/workspace`). `@ta/auth` includes every set value in Better Auth `trustedOrigins`.
 
@@ -219,10 +213,10 @@ Shared UI (`@ta/shell`) links across origins with absolute URLs:
 
 | Action | Target |
 | --- | --- |
-| Sign in / sign up | `NEXT_PUBLIC_ACCOUNT_URL` + `/login`, `/signup` |
-| API keys / account menu | `NEXT_PUBLIC_ACCOUNT_URL` + `/dashboard`, `/change-password` |
-| Admin users | `NEXT_PUBLIC_ACCOUNT_URL` + `/admin/users` |
-| Product home | `NEXT_PUBLIC_APP_URL` |
+| Sign in / sign up | `BETTER_AUTH_URL` + `/login`, `/signup` |
+| API keys / account menu | `BETTER_AUTH_URL` + `/dashboard`, `/change-password` |
+| Admin users | `BETTER_AUTH_URL` + `/admin/users` |
+| Portfolio list | `NEXT_PUBLIC_ORIGIN_PORTFOLIOS` |
 | API quick-start (curl) | `NEXT_PUBLIC_ORIGIN_API` + `/v1/...` |
 
 Use full page navigation (`<a href>`, `window.location`) when changing subdomain. Use Next.js client routing only within a single app host.

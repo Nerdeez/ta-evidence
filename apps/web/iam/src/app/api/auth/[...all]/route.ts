@@ -9,10 +9,10 @@ function isSignOut(request: Request): boolean {
   return new URL(request.url).pathname === '/api/auth/sign-out';
 }
 
-function allowStrategiesOrigin(request: Request, headers: Headers): boolean {
+function allowSignOutOrigin(request: Request, headers: Headers): boolean {
   headers.append('Vary', 'Origin');
   const origin = request.headers.get('Origin');
-  if (!origin || origin !== getPublicOrigin('SITE')) {
+  if (!origin || (origin !== getPublicOrigin('SITE') && origin !== getPublicOrigin('PORTFOLIOS'))) {
     return false;
   }
   headers.set('Access-Control-Allow-Origin', origin);
@@ -20,13 +20,13 @@ function allowStrategiesOrigin(request: Request, headers: Headers): boolean {
   return true;
 }
 
-// The shared site header signs out through IAM. Other auth endpoints do not need CORS.
+// The site and portfolios headers sign out through IAM. Other auth endpoints do not need CORS.
 export function OPTIONS(request: Request): Response {
   const headers = new Headers();
   if (
     !isSignOut(request) ||
     request.headers.get('Access-Control-Request-Method') !== 'POST' ||
-    !allowStrategiesOrigin(request, headers)
+    !allowSignOutOrigin(request, headers)
   ) {
     return new Response(null, { status: 403, headers });
   }
@@ -38,7 +38,7 @@ export function OPTIONS(request: Request): Response {
 export async function POST(request: Request): Promise<Response> {
   const response = await handler.POST(request);
   if (isSignOut(request)) {
-    allowStrategiesOrigin(request, response.headers);
+    allowSignOutOrigin(request, response.headers);
   }
   return response;
 }
