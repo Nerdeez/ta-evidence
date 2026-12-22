@@ -1,5 +1,5 @@
 import { auth } from '@ta/auth/next';
-import { getPublicOrigin } from '@ta/workspace';
+import { listPublicOriginValues, normalizePublicOrigin } from '@ta/workspace';
 import { toNextJsHandler } from 'better-auth/next-js';
 
 const handler = toNextJsHandler(auth);
@@ -12,7 +12,11 @@ function isSignOut(request: Request): boolean {
 function allowSignOutOrigin(request: Request, headers: Headers): boolean {
   headers.append('Vary', 'Origin');
   const origin = request.headers.get('Origin');
-  if (!origin || (origin !== getPublicOrigin('SITE') && origin !== getPublicOrigin('PORTFOLIOS'))) {
+  if (!origin) {
+    return false;
+  }
+  const allowed = new Set(listPublicOriginValues());
+  if (!allowed.has(normalizePublicOrigin(origin))) {
     return false;
   }
   headers.set('Access-Control-Allow-Origin', origin);
@@ -20,7 +24,8 @@ function allowSignOutOrigin(request: Request, headers: Headers): boolean {
   return true;
 }
 
-// The site and portfolios headers sign out through IAM. Other auth endpoints do not need CORS.
+// Satellite apps that use IAM for sign-out (not local `/api/auth/*`) must set `NEXT_PUBLIC_ORIGIN_*`.
+// Same source as Better Auth `trustedOrigins`; other auth endpoints do not need CORS.
 export function OPTIONS(request: Request): Response {
   const headers = new Headers();
   if (
