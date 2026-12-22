@@ -1,11 +1,7 @@
-import { getAuthBaseUrl, requireSession } from '@ta/auth/next';
+import { requireSession } from '@ta/auth/next';
 
 export default async function PortfoliosPage() {
-  const iam = getAuthBaseUrl();
-  await requireSession({
-    loginPath: `${iam}/login`,
-    verifyEmailPath: `${iam}/verify-email`,
-  });
+  await requireSession();
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">

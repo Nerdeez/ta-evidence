@@ -50,14 +50,8 @@ export async function canAccessDataApp(): Promise<boolean> {
 export async function requireDataAppAccess(
   options: RequireSessionOptions = {},
 ): Promise<AuthSession> {
-  const { getAuthBaseUrl } = await import('./config.js');
   const { requireSession } = await import('./session.js');
-  const base = getAuthBaseUrl();
-  const session = await requireSession({
-    loginPath: options.loginPath ?? `${base}/login`,
-    verifyEmailPath: options.verifyEmailPath ?? `${base}/verify-email`,
-    ...options,
-  });
+  const session = await requireSession(options);
 
   if (
     !(await userHasPermission(session.user.id, dataAppQ10Permission)) &&
