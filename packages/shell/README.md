@@ -6,12 +6,13 @@ Shared app chrome for TA Evidence Next.js apps (site header, account menu). Depe
 
 | Import | Use |
 | --- | --- |
-| `@ta/shell/header` | `Header` server component for root layouts |
+| `@ta/shell/app-document` | `AppDocument` server component with Geist fonts, `<html>`, `<body>`, and the shared header |
+| `@ta/shell/header` | `Header` server component and `HeaderProps` |
 | `@ta/shell/styles` | Tailwind v4 `@source` for shell components (import in app `globals.css`) |
 
 ## Consumers
 
-`@ta/web-iam`, `@ta/web-strategies`, and other web apps that share the TA Evidence header.
+Each web app keeps its metadata and `globals.css` import in its root `layout.tsx` and renders `<AppDocument>{children}</AppDocument>`. Pass `headerProps` for app-specific header settings, such as the data app’s same-origin `authClientBaseUrl`.
 
 Each app that renders `Header` should import both in `globals.css`:
 

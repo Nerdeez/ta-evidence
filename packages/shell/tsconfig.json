@@ -1,6 +1,8 @@
 {
   "extends": "@ta/tsconfig/tsconfig.react-library.json",
   "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "outDir": "dist",
     "rootDir": "src",
     "incremental": false
