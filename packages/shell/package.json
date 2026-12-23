@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./app-document": {
+      "types": "./dist/app-document.d.ts",
+      "import": "./dist/app-document.js"
+    },
     "./header": {
       "types": "./dist/header/header.d.ts",
       "import": "./dist/header/header.js"
