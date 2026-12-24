@@ -4,7 +4,7 @@
   "scripts": {
     "prebuild": "pnpm --filter @ta/ui run build:styles",
     "build": "turbo run build",
-    "predev": "pnpm --filter @ta/workspace build",
+    "predev": "pnpm --filter @ta/workspace build && pnpm --filter @ta/db build",
     "dev": "tsx scripts/dev.ts",
     "dev:apps": "turbo watch build dev",
     "dev:trust": "pnpm --filter @ta/workspace build && tsx scripts/portless.ts",

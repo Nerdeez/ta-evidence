@@ -4,6 +4,7 @@
 
 import { expect, test } from '@playwright/test';
 import { beforeEachSignIn, signInTestUser } from '@ta/auth/testing';
+import { clickAccountMenuItem } from '@ta/test/playwright';
 
 test.describe('change password', () => {
   // One shared user + password mutation; avoid overlapping with other auth-heavy workers.
@@ -25,9 +26,7 @@ test.describe('change password', () => {
 
       await page.goto('/dashboard');
 
-      const banner = page.getByRole('banner');
-      await banner.getByRole('button', { name }).click();
-      await page.getByRole('menuitem', { name: 'Change password' }).click();
+      await clickAccountMenuItem(page, name, 'Change password');
       await expect(page).toHaveURL(/\/change-password$/);
       await page.getByLabel('Current password').fill(password);
       await page.getByLabel('New password', { exact: true }).fill(newPassword);
@@ -37,8 +36,7 @@ test.describe('change password', () => {
       await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
       await expect(page.getByText('Password updated')).toBeVisible({ timeout: 10_000 });
 
-      await banner.getByRole('button', { name }).click();
-      await page.getByRole('menuitem', { name: 'Log out' }).click();
+      await clickAccountMenuItem(page, name, 'Log out');
       await expect(page).toHaveURL(/\/login$/);
 
       // API sign-in (login UI is covered in login.e2e); avoids flaky GET submit before hydration.

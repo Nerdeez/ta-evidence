@@ -31,7 +31,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "drizzle-orm": "catalog:",
-    "server-only": "0.0.1",
+    "server-only": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
