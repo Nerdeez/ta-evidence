@@ -29,6 +29,13 @@
       "when": 1796223795982,
       "tag": "0003_opposite_northstar",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798121012276,
+      "tag": "0004_portfolios",
+      "breakpoints": true
     }
   ]
 }

@@ -330,6 +330,9 @@ importers:
       '@ta/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@ta/db':
+        specifier: workspace:*
+        version: link:../../../packages/db
       '@ta/next':
         specifier: workspace:*
         version: link:../../../packages/next
@@ -339,6 +342,9 @@ importers:
       '@ta/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.4(@electric-sql/pglite@0.5.14)(@types/pg@8.21.0)(kysely@0.29.6)(pg@8.23.0)
       next:
         specifier: 'catalog:'
         version: 16.3.1(@babel/core@7.29.7)(@playwright/test@1.65.0)(@types/node@26.2.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -348,7 +354,16 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.2.8(react@19.2.8)
+      server-only:
+        specifier: 0.0.1
+        version: 0.0.1
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.5
     devDependencies:
+      '@electric-sql/pglite':
+        specifier: 'catalog:'
+        version: 0.5.14
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.0
@@ -376,6 +391,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.11(@types/node@26.2.0)(@vitest/browser-playwright@4.1.11)(vite@8.2.2(@types/node@26.2.0)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.12))
 
   apps/web/strategies:
     dependencies:
