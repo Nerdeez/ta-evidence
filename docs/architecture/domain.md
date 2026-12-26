@@ -201,7 +201,7 @@ Include every origin whose browser UI calls Better Auth (auth client or cross-or
 - `https://portfolios.ta-evidence.com`
 - `https://account.ta-evidence.com`
 - `https://data.ta-evidence.com`
-- Local: `pnpm dev` passes the local origins above to Better Auth. IAM allows credentialed CORS for sign-out from every configured `NEXT_PUBLIC_ORIGIN_*` (apps that mount their own `/api/auth/*` sign out same-origin and do not use this).
+- Local: `pnpm dev` passes the local origins above to Better Auth. Satellite Next apps call IAM for browser sign-out; IAM allows credentialed CORS on `POST /api/auth/sign-out` for every configured `NEXT_PUBLIC_ORIGIN_*`.
 
 Committed defaults use the `NEXT_PUBLIC_ORIGIN_<SURFACE>` prefix (see `@ta/workspace`). `@ta/auth` includes every set value in Better Auth `trustedOrigins`.
 

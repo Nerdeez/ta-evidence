@@ -12,7 +12,7 @@ Shared app chrome for TA Evidence Next.js apps (site header, account menu). Depe
 
 ## Consumers
 
-Each web app keeps its metadata and `globals.css` import in its root `layout.tsx` and renders `<AppDocument>{children}</AppDocument>`. Pass `headerProps` for app-specific header settings, such as the data app’s same-origin `authClientBaseUrl`.
+Each web app keeps its metadata and `globals.css` import in its root `layout.tsx` and renders `<AppDocument>{children}</AppDocument>`. Satellite apps use the default header (Better Auth client calls IAM); pass `headerProps` only when you need overrides such as custom sign-in paths.
 
 Each app that renders `Header` should import both in `globals.css`:
 
