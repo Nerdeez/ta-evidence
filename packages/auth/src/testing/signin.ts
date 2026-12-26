@@ -13,6 +13,12 @@ export type E2eSignInCredentials = {
   password: string;
 };
 
+/** Better Auth sign-in API on `@ta/web-iam` (`BETTER_AUTH_URL`). */
+function resolveSignInEmailUrl(authApiBaseUrl?: string): string {
+  const base = (authApiBaseUrl?.trim() || getAuthBaseUrl()).replace(/\/$/, '');
+  return `${base}${SIGN_IN_EMAIL_PATH}`;
+}
+
 /** Origin for Better Auth CSRF checks; matches Playwright `baseURL` (see app `.env.e2e`). */
 function resolveE2eAuthOrigin(authOrigin?: string): string {
   const explicit = authOrigin?.trim();
@@ -28,6 +34,11 @@ function resolveE2eAuthOrigin(authOrigin?: string): string {
 
 export type SignInTestUserOptions = {
   /**
+   * Better Auth HTTP API origin for sign-in. Defaults to IAM (`BETTER_AUTH_URL` / `getAuthBaseUrl()`),
+   * even when Playwright `baseURL` is a satellite app.
+   */
+  authApiBaseUrl?: string;
+  /**
    * `Origin` header for Better Auth CSRF checks. Defaults to `E2E_BASE_URL`, then the IAM origin
    * (`BETTER_AUTH_URL`).
    */
@@ -38,8 +49,8 @@ export type SignInTestUserOptions = {
  * Signs in through Better Auth's HTTP API. Cookies are stored on the browser context
  * (shared with `page` via Playwright's request fixture).
  *
- * Uses `E2E_BASE_URL` from the app `.env.e2e` (loaded by Playwright config) for `Origin`,
- * not repo `.env.development` / `BETTER_AUTH_URL` defaults. Pass `origin` only to override.
+ * Posts to IAM's `/api/auth/sign-in/email`. Uses `E2E_BASE_URL` from the app `.env.e2e` for the
+ * `Origin` header (satellite apps), not for the request URL.
  */
 export async function signInTestUser(
   page: Page,
@@ -48,7 +59,7 @@ export async function signInTestUser(
 ): Promise<void> {
   // Better Auth CSRF checks require Origin when the context already has session cookies
   // (e.g. switching users after `beforeEachSignIn`). Playwright's API client does not set it.
-  const response = await page.request.post(SIGN_IN_EMAIL_PATH, {
+  const response = await page.request.post(resolveSignInEmailUrl(options.authApiBaseUrl), {
     data: {
       email,
       password,
@@ -81,12 +92,16 @@ export async function signInTestUser(
 export function beforeEachSignIn(
   options: CreateTestUserOptions & SignInTestUserOptions = {},
 ): ReturnType<typeof createTestUser> {
-  const { origin: signInOrigin, ...userOptions } = options;
+  const { origin: signInOrigin, authApiBaseUrl, ...userOptions } = options;
   const testUser = createTestUser(userOptions);
+  const signInOptions: SignInTestUserOptions = {
+    ...(authApiBaseUrl ? { authApiBaseUrl } : {}),
+    ...(signInOrigin ? { origin: signInOrigin } : {}),
+  };
 
   test.beforeEach(async ({ page }) => {
     const { email, password } = await testUser;
-    await signInTestUser(page, { email, password }, signInOrigin ? { origin: signInOrigin } : {});
+    await signInTestUser(page, { email, password }, signInOptions);
   });
 
   return testUser;
