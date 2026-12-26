@@ -24,7 +24,7 @@ function allowSignOutOrigin(request: Request, headers: Headers): boolean {
   return true;
 }
 
-// Satellite apps that use IAM for sign-out (not local `/api/auth/*`) must set `NEXT_PUBLIC_ORIGIN_*`.
+// Satellite apps sign out through IAM; each must set `NEXT_PUBLIC_ORIGIN_*`.
 // Same source as Better Auth `trustedOrigins`; other auth endpoints do not need CORS.
 export function OPTIONS(request: Request): Response {
   const headers = new Headers();

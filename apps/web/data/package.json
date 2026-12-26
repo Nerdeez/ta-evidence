@@ -13,11 +13,9 @@
   },
   "dependencies": {
     "@ta/auth": "workspace:*",
-    "@ta/workspace": "workspace:*",
     "@ta/next": "workspace:*",
     "@ta/shell": "workspace:*",
     "@ta/ui": "workspace:*",
-    "better-auth": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
