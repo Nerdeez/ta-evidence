@@ -8,19 +8,25 @@
     "build": "next build",
     "start": "next start -p 3005",
     "check-types": "next typegen && tsc --noEmit",
+    "test": "vitest run",
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium"
   },
   "dependencies": {
     "@ta/auth": "workspace:*",
+    "@ta/db": "workspace:*",
     "@ta/next": "workspace:*",
     "@ta/shell": "workspace:*",
     "@ta/ui": "workspace:*",
+    "drizzle-orm": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "server-only": "0.0.1",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
     "@playwright/test": "catalog:",
     "@ta/test": "workspace:*",
     "@ta/tsconfig": "workspace:*",
@@ -29,6 +35,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "tailwindcss": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
