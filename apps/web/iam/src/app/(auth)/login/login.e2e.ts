@@ -5,6 +5,7 @@
 import { expect, test } from '@playwright/test';
 import { beforeEachSignIn, createTestUser } from '@ta/auth/testing';
 import { db, user } from '@ta/db';
+import { accountMenuTrigger, clickAccountMenuItem } from '@ta/test/playwright';
 import { getPublicOrigin } from '@ta/workspace';
 import { eq } from 'drizzle-orm';
 
@@ -48,8 +49,7 @@ test.describe('login', () => {
     await expect(authenticatedBanner.getByRole('link', { name: 'Sign in' })).toBeHidden();
     await expect(authenticatedBanner.getByRole('link', { name: 'Sign up' })).toBeHidden();
 
-    await authenticatedBanner.getByRole('button', { name }).click();
-    await page.getByRole('menuitem', { name: 'API keys' }).click();
+    await clickAccountMenuItem(page, name, 'API keys');
     await expect(page).toHaveURL('/dashboard');
     await expect(page.getByRole('heading', { name: 'API keys', exact: true })).toBeVisible();
   });
@@ -61,16 +61,14 @@ test.describe('portfolios and IAM session', () => {
   test('signing out from portfolios clears the shared session', async ({ page }) => {
     const { name } = await testUser;
     await page.goto(portfoliosUrl);
-    const authenticatedBanner = page.getByRole('banner');
-    await authenticatedBanner.getByRole('button', { name }).click();
-    await page.getByRole('menuitem', { name: 'Log out' }).click();
+    await clickAccountMenuItem(page, name, 'Log out');
 
     await expect(page).toHaveURL('/login');
 
     const loggedOutBanner = page.getByRole('banner');
     await expect(loggedOutBanner.getByRole('link', { name: 'Sign in' })).toBeVisible();
     await expect(loggedOutBanner.getByRole('link', { name: 'Sign up' })).toBeVisible();
-    await expect(loggedOutBanner.getByRole('button', { name })).toBeHidden();
+    await expect(accountMenuTrigger(page, name)).toBeHidden();
 
     await page.goto(portfoliosUrl);
     await expect(page).toHaveURL('/login');
@@ -101,8 +99,7 @@ if (siteUrl) {
     test('shares the IAM session with the site and signs out from there', async ({ page }) => {
       const { name } = await testUser;
       await page.goto(origin);
-      await page.getByRole('banner').getByRole('button', { name }).click();
-      await page.getByRole('menuitem', { name: 'Log out' }).click();
+      await clickAccountMenuItem(page, name, 'Log out');
       await expect(page).toHaveURL('/login');
 
       await page.goto(origin);

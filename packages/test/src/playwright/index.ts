@@ -67,6 +67,13 @@ export type CreatePlaywrightConfigOptions = {
  * export default createPlaywrightConfig({ appRoot });
  * ```
  */
+export {
+  accountMenuTrigger,
+  clickAccountMenuItem,
+  openAccountMenu,
+} from './account-menu.js';
+export { waitForTanstackSubmitReady } from './forms.js';
+
 export function createPlaywrightConfig(options: CreatePlaywrightConfigOptions) {
   const pinnedKeys = new Set(
     Object.entries(process.env)

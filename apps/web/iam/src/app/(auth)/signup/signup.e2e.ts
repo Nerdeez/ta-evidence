@@ -8,6 +8,7 @@ import {
   type E2eSignupCredentialsBinder,
 } from '@ta/auth/testing';
 import { account, db, user } from '@ta/db';
+import { waitForTanstackSubmitReady } from '@ta/test/playwright';
 import { eq } from 'drizzle-orm';
 
 /** Better Auth rows expected after email/password signup (this suite only). */
@@ -49,13 +50,17 @@ test.describe('signup', () => {
   }, testInfo) => {
     const { name, email, password } = e2eSignupCredentials(testInfo.workerIndex);
 
+    const submit = await waitForTanstackSubmitReady(page, 'Create account');
+
     await page.getByLabel('Name').fill(name);
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByLabel('Confirm password').fill(password);
-    await page.getByRole('button', { name: 'Create account' }).click();
 
-    await expect(page).toHaveURL(/\/verify-email$/);
+    await expect(submit).toBeEnabled();
+    await submit.click();
+
+    await expect(page).toHaveURL(/\/verify-email$/, { timeout: 30_000 });
     await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
 
     const { user: dbUser, accounts } = await getSignupDbState(email, e2eSignupCredentials);

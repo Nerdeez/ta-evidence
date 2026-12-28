@@ -9,7 +9,7 @@
     "esModuleInterop": true,
     "exactOptionalPropertyTypes": true,
     "forceConsistentCasingInFileNames": true,
-    "incremental": true,
+    "incremental": false,
     "isolatedModules": true,
     "lib": ["es2024", "DOM", "DOM.Iterable"],
     "module": "NodeNext",

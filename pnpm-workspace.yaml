@@ -31,6 +31,7 @@ catalog:
   drizzle-orm: 0.45.4
   dotenv: 18.0.9
   zod: 4.6.5
+  server-only: 0.0.1
 allowBuilds:
   '@alibaba-group/open-code-review': true
   '@parcel/watcher': true

@@ -4,6 +4,7 @@
 
 import { expect, test } from '@playwright/test';
 import { beforeEachSignIn, getAuthBaseUrl } from '@ta/auth/testing';
+import { clickAccountMenuItem } from '@ta/test/playwright';
 
 const loginUrlPattern = new RegExp(
   `${getAuthBaseUrl().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/login`,
@@ -50,8 +51,7 @@ test.describe('account menu', () => {
     test('signs out from the header menu', async ({ page }) => {
       const { name } = await testUser;
       await page.goto('/');
-      await page.getByRole('banner').getByRole('button', { name }).click();
-      await page.getByRole('menuitem', { name: 'Log out' }).click();
+      await clickAccountMenuItem(page, name, 'Log out');
       await expect(page).toHaveURL(loginUrlPattern);
     });
   });
